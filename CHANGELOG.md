@@ -7,6 +7,13 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.8.0 - Unreleased
+
+- Texts for the AI services of Moodle: email addresses, bank accounts, card and insurance numbers are replaced, known phrases with orders are refused, and the amount of text in an hour is limited.
+- Seals of grades: a page in each course for managers, and a daily comparison that also notices changes in the database.
+- Check for passwords that are stored in an old way, and `cli/old_passwords.php` to remove them from accounts nobody uses.
+- The signing key can stand in a file outside of the web folder (`$CFG->local_activeguard_key_file`).
+
 ## 0.7.0 - Unreleased
 
 - Login page: scripts of other servers without a checksum are left out, scripts and forms that are added later are reported, and a password is not sent to another server.

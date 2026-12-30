@@ -92,6 +92,34 @@ Feature: Health check and security log
     Then I should see "Possible password or key"
     And I should see "Example"
 
+  Scenario: A manager seals the grades of a course and sees a later change
+    Given the following "courses" exist:
+      | fullname  | shortname |
+      | Chemistry | C1        |
+    And the following "course enrolments" exist:
+      | user | course | role    |
+      | mona | C1     | manager |
+      | sara | C1     | student |
+    And the following "grade items" exist:
+      | itemname   | course |
+      | Final exam | C1     |
+    And the following "grade grades" exist:
+      | gradeitem  | user | grade |
+      | Final exam | sara | 55    |
+    When I am on the "C1" "Course" page logged in as "mona"
+    And I navigate to "Seals of grades" in current page administration
+    And I press "Seal all grades of this course"
+    Then I should see "Not changed, grades: 1"
+    Given the following "grade grades" exist:
+      | gradeitem  | user | grade |
+      | Final exam | sara | 80    |
+    When I press "Check now"
+    Then I should see "Changed, noticed on"
+    When I press "Seal again"
+    Then I should see "This accepts all grades as they are now"
+    When I press "Continue"
+    Then I should not see "Changed, noticed on"
+
   @javascript
   Scenario: A changed login page does not send the password to another server
     Given the following config values are set as admin:

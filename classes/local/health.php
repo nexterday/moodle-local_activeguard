@@ -60,6 +60,7 @@ class health {
             new checks\categorymanagers(),
             new checks\decoycheck(),
             new checks\openfindings(),
+            new checks\oldpasswords(),
             new checks\scripts(),
             new checks\mfa(),
             new checks\bruteforce(),

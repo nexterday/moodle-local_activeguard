@@ -155,7 +155,7 @@ class findings {
      */
     public static function scanners(): array {
         $names = [];
-        foreach (['secrets', 'packages', 'tools', 'plugins', 'files', 'database', 'web', 'privacy'] as $scanner) {
+        foreach (['secrets', 'packages', 'tools', 'plugins', 'files', 'database', 'web', 'grades'] as $scanner) {
             $names[$scanner] = get_string('scanner_' . $scanner, 'local_activeguard');
         }
         return $names;

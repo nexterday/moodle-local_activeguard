@@ -122,5 +122,12 @@ if ($hassiteconfig) {
         new lang_string('exportexempt_desc', 'local_activeguard'),
         []
     ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/ailimit',
+        new lang_string('ailimit', 'local_activeguard'),
+        new lang_string('ailimit_desc', 'local_activeguard'),
+        300000,
+        [50000 => '50,000', 100000 => '100,000', 300000 => '300,000', 1000000 => '1,000,000']
+    ));
     $ADMIN->add('localplugins', $settings);
 }

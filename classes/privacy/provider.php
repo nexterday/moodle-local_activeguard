@@ -23,6 +23,7 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use local_activeguard\local\grades\seals;
 use local_activeguard\local\identity\anchors;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\privilege\elevation;
@@ -39,10 +40,11 @@ class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
-    /** @var string[][] Other tables with one person in each row (userid), and what they hold about this person. */
+    /** @var string[][] Other tables with one person in each row, and what they hold. The first column is the person. */
     private const TABLES = [
         anchors::TABLE => ['userid', 'signature', 'timechanged'],
         elevation::TABLE => ['userid', 'sessionhash', 'reason', 'ticketref', 'timestart', 'timeexpires', 'timeended'],
+        seals::TABLE => ['usermodified', 'courseid', 'timecreated'],
     ];
 
     /**
@@ -78,8 +80,8 @@ class provider implements
         global $DB;
         $list = new contextlist();
         $found = $DB->record_exists_select(ledger::TABLE, 'actorid = ? OR targetid = ?', [$userid, $userid]);
-        foreach (array_keys(self::TABLES) as $table) {
-            $found = $found || $DB->record_exists($table, ['userid' => $userid]);
+        foreach (self::TABLES as $table => [$person]) {
+            $found = $found || $DB->record_exists($table, [$person => $userid]);
         }
         if ($found) {
             $list->add_system_context();
@@ -96,8 +98,8 @@ class provider implements
         if ($userlist->get_context() instanceof \context_system) {
             $userlist->add_from_sql('actorid', 'SELECT actorid FROM {' . ledger::TABLE . '} WHERE actorid <> 0', []);
             $userlist->add_from_sql('targetid', 'SELECT targetid FROM {' . ledger::TABLE . '} WHERE targetid <> 0', []);
-            foreach (array_keys(self::TABLES) as $table) {
-                $userlist->add_from_sql('userid', 'SELECT userid FROM {' . $table . '}', []);
+            foreach (self::TABLES as $table => [$person]) {
+                $userlist->add_from_sql($person, "SELECT $person FROM {" . $table . "} WHERE $person <> 0", []);
             }
         }
     }
@@ -181,7 +183,7 @@ class provider implements
         global $DB;
         foreach (self::TABLES as $table => $columns) {
             $rows = [];
-            foreach ($DB->get_records($table, ['userid' => $userid], 'id') as $row) {
+            foreach ($DB->get_records($table, [$columns[0] => $userid], 'id') as $row) {
                 $row = array_intersect_key((array) $row, array_flip($columns));
                 foreach ($row as $name => $value) {
                     $row[$name] = str_starts_with($name, 'time') && $value ? transform::datetime($value) : $value;
@@ -205,12 +207,19 @@ class provider implements
      */
     private static function delete_rows(?array $userids): void {
         global $DB;
-        foreach (array_keys(self::TABLES) as $table) {
+        foreach (array_diff(array_keys(self::TABLES), [seals::TABLE]) as $table) {
             if ($userids === null) {
                 $DB->delete_records($table);
             } else {
                 $DB->delete_records_list($table, 'userid', $userids);
             }
+        }
+        // The seals of the grades stay, without the person.
+        if ($userids === null) {
+            $DB->set_field(seals::TABLE, 'usermodified', 0);
+        } else if ($userids) {
+            [$insql, $params] = $DB->get_in_or_equal($userids);
+            $DB->set_field_select(seals::TABLE, 'usermodified', 0, "usermodified $insql", $params);
         }
     }
 }

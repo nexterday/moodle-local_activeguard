@@ -16,6 +16,10 @@
 
 namespace local_activeguard\local;
 
+use local_activeguard\local\keys\config_line;
+use local_activeguard\local\keys\key_file;
+use local_activeguard\local\keys\key_source;
+
 /**
  * Reads the lines that only somebody with access to config.php can set.
  *
@@ -113,8 +117,22 @@ class server_config {
      * @return string|null
      */
     public static function key(): ?string {
-        $key = self::read('key');
-        return is_string($key) && strlen($key) >= self::MIN_KEY_LENGTH ? $key : null;
+        foreach (self::key_sources() as $source) {
+            $key = $source->read();
+            if ($key !== null && strlen($key) >= self::MIN_KEY_LENGTH) {
+                return $key;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Places where the signing key can come from, the first usable one counts.
+     *
+     * @return key_source[]
+     */
+    private static function key_sources(): array {
+        return [new config_line(self::read('key')), new key_file(self::read('key_file'))];
     }
 
     /**
@@ -123,6 +141,7 @@ class server_config {
      * @return bool
      */
     public static function has_unusable_key(): bool {
-        return self::read('key') !== null && self::key() === null;
+        $isset = array_filter(self::key_sources(), static fn(key_source $source): bool => $source->is_set());
+        return $isset && self::key() === null;
     }
 }

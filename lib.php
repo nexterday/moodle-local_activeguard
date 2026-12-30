@@ -49,3 +49,27 @@ function local_activeguard_override_webservice_execution($function, $params): bo
     \local_activeguard\local\dataloss\export_meter::check_service($name, $params);
     return false;
 }
+
+/**
+ * Adds the page with the seals of grades to the menu of a course.
+ *
+ * @param navigation_node $navigation
+ * @param stdClass $course
+ * @param context $context
+ */
+function local_activeguard_extend_navigation_course(navigation_node $navigation, stdClass $course, context $context): void {
+    $canseal = has_all_capabilities(['local/activeguard:sealgrades', 'moodle/grade:viewall'], $context);
+    if (!$canseal || (int) $course->id === (int) SITEID) {
+        return;
+    }
+    if (\local_activeguard\local\control\policy::mode('seals') !== \local_activeguard\local\control\policy::OFF) {
+        $navigation->add(
+            get_string('seals', 'local_activeguard'),
+            new moodle_url('/local/activeguard/seals.php', ['id' => $course->id]),
+            navigation_node::TYPE_SETTING,
+            null,
+            'local_activeguard_seals',
+            new pix_icon('i/grades', '')
+        );
+    }
+}

@@ -33,6 +33,10 @@ $callbacks = [
         'priority' => 900,
     ],
     [
+        'hook' => \core\hook\di_configuration::class,
+        'callback' => [\local_activeguard\hook_callbacks::class, 'di_configuration'],
+    ],
+    [
         'hook' => \core\hook\output\before_http_headers::class,
         'callback' => [\local_activeguard\hook_callbacks::class, 'before_http_headers'],
     ],

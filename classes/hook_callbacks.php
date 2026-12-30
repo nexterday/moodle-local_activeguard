@@ -16,6 +16,7 @@
 
 namespace local_activeguard;
 
+use local_activeguard\local\ai\guarded_manager;
 use local_activeguard\local\content\login_page;
 use local_activeguard\local\control\policy;
 use local_activeguard\local\dataloss;
@@ -99,6 +100,15 @@ class hook_callbacks {
     public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
         global $PAGE;
         login_page::watch($PAGE);
+    }
+
+    /**
+     * Puts the guarded AI manager into the place of the one of Moodle.
+     *
+     * @param \core\hook\di_configuration $hook
+     */
+    public static function di_configuration(\core\hook\di_configuration $hook): void {
+        $hook->add_definition(\core_ai\manager::class, \DI\autowire(guarded_manager::class));
     }
 
     /**

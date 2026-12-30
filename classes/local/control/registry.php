@@ -42,7 +42,7 @@ class registry {
     public static function all(): array {
         if (self::$controls === null) {
             self::$controls = [];
-            foreach (array_merge(self::edge(), self::identity(), self::content(), self::data()) as $control) {
+            foreach (array_merge(self::edge(), self::identity(), self::content(), self::ai(), self::data()) as $control) {
                 self::$controls[$control->id] = $control;
             }
         }
@@ -112,6 +112,20 @@ class registry {
     }
 
     /**
+     * Controls for texts that go to AI services.
+     *
+     * @return control[]
+     */
+    private static function ai(): array {
+        [$observe, $enforce] = [policy::OBSERVE, policy::ENFORCE];
+        return [
+            new control('aidata', 'ai', [$observe, $enforce, $enforce]),
+            new control('aiorders', 'ai', [$observe, $observe, $enforce]),
+            new control('ailimit', 'ai', [$observe, $enforce, $enforce]),
+        ];
+    }
+
+    /**
      * Controls against taking data out of the site.
      *
      * @return control[]
@@ -122,6 +136,7 @@ class registry {
             new control('exports', 'data', [$observe, $enforce, $enforce]),
             new control('decoys', 'data', [$observe, $observe, $enforce], static fn(): ?string => decoys::ids()
                 ? null : get_string('obstacle_decoys', 'local_activeguard')),
+            new control('seals', 'data', [$observe, $observe, $observe], null, false),
         ];
     }
 }
