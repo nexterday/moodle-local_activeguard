@@ -105,6 +105,16 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-95 Wait until the time is over, or press "End it now". The next page has no site administration.
 - [ ] TP-96 Give `manager` the role Manager for the whole site, set `lastaccess`, `timecreated` and the time of the role 100 days back, and run the task *Look for roles that nobody uses*. With "Observe" the log names the role, with "Enforce" it is gone.
 
+## Limits, decoys and exports
+
+- [ ] TP-97 Enforce "Too many requests". Send the form for a forgotten password 31 times within ten minutes from one address. The last answer is 429 with `Retry-After`. From another network the form works.
+- [ ] TP-98 Create the decoys "Livia Brandt" and "Noah Steiner". Both are in the list of users, cannot log in, and are in no course.
+- [ ] TP-99 With "Decoys" on "Observe", open `/user/profile.php?id=<number of the decoy>` as `teacher`. Moodle refuses the page or shows it, and the log has a critical entry either way.
+- [ ] TP-100 The same with "Enforce" and the test user `student`: the account is suspended, its sessions and tokens are gone. The administrator activates it again in the list of users.
+- [ ] TP-101 The administrator opens the decoy with "Enforce". Nothing happens except for a warning in the log.
+- [ ] TP-102 Set "People in exports" to 500 and enforce "Large exports". Export the grades of a course with 300 people twice. The second export is refused with the number of minutes, and works again after 15 minutes.
+- [ ] TP-103 The same with a person who has a role chosen in "Roles without a limit": both exports work.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

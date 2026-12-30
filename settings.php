@@ -40,6 +40,12 @@ $ADMIN->add($parent, new admin_externalpage(
     'moodle/site:config'
 ));
 $ADMIN->add($parent, new admin_externalpage(
+    'local_activeguard_decoys',
+    new lang_string('decoyspage', 'local_activeguard'),
+    new moodle_url('/local/activeguard/decoys.php'),
+    'moodle/site:config'
+));
+$ADMIN->add($parent, new admin_externalpage(
     'local_activeguard_ledger',
     new lang_string('ledgerpage', 'local_activeguard'),
     new moodle_url('/local/activeguard/ledger.php'),
@@ -86,6 +92,29 @@ if ($hassiteconfig) {
         new lang_string('fence_ranges_desc', 'local_activeguard'),
         '',
         PARAM_TEXT
+    ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/limitfactor',
+        new lang_string('limitfactor', 'local_activeguard'),
+        new lang_string('limitfactor_desc', 'local_activeguard'),
+        1,
+        array_combine([1, 2, 5, 10], array_map(
+            static fn(int $factor): string => get_string('limitfactor_value', 'local_activeguard', $factor),
+            [1, 2, 5, 10]
+        ))
+    ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/exportlimit',
+        new lang_string('exportlimit', 'local_activeguard'),
+        new lang_string('exportlimit_desc', 'local_activeguard'),
+        2000,
+        array_combine([500, 1000, 2000, 5000, 10000, 50000], [500, 1000, 2000, 5000, 10000, 50000])
+    ));
+    $settings->add(new admin_setting_pickroles(
+        'local_activeguard/exportexempt',
+        new lang_string('exportexempt', 'local_activeguard'),
+        new lang_string('exportexempt_desc', 'local_activeguard'),
+        []
     ));
     $ADMIN->add('localplugins', $settings);
 }

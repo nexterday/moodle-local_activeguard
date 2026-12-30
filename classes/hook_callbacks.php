@@ -17,6 +17,7 @@
 namespace local_activeguard;
 
 use local_activeguard\local\control\policy;
+use local_activeguard\local\dataloss;
 use local_activeguard\local\edge;
 use local_activeguard\local\identity;
 use local_activeguard\local\privilege\elevation;
@@ -49,6 +50,9 @@ class hook_callbacks {
             [edge\runtime_settings::class, 'run'],
             [edge\response_headers::class, 'run'],
             [identity\session_guard::class, 'run'],
+            [edge\rate_limits::class, 'run'],
+            [dataloss\decoys::class, 'run'],
+            [dataloss\export_meter::class, 'run'],
         ]);
     }
 

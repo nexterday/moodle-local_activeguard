@@ -44,5 +44,8 @@ function local_activeguard_override_webservice_execution($function, $params): bo
     if (WS_SERVER) {
         \local_activeguard\local\identity\service_guard::check();
     }
+    $name = (string) ($function->name ?? '');
+    \local_activeguard\local\dataloss\decoys::check_service($name, $params);
+    \local_activeguard\local\dataloss\export_meter::check_service($name, $params);
     return false;
 }

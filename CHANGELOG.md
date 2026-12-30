@@ -7,6 +7,12 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.6.0 - Unreleased
+
+- Limits for requests: forgotten passwords, registration, tokens, calendar export and web services.
+- Decoys: accounts of people who do not exist, with a page to create them. Whoever opens one is recorded, or suspended.
+- Meter for exports: adds up the people in lists that somebody takes out of the site, and stops at a limit.
+
 ## 0.5.0 - Unreleased
 
 - Administrator for a time: people named in `config.php` get the rights for 15 to 120 minutes, after a new login and with a reason, only in one browser. Nothing is written into the list of administrators.

@@ -16,6 +16,7 @@
 
 namespace local_activeguard\local\control;
 
+use local_activeguard\local\dataloss\decoys;
 use local_activeguard\local\edge\origin;
 use local_activeguard\local\identity\pinned_admins;
 use local_activeguard\local\identity\session_guard;
@@ -41,7 +42,7 @@ class registry {
     public static function all(): array {
         if (self::$controls === null) {
             self::$controls = [];
-            foreach (array_merge(self::edge(), self::identity()) as $control) {
+            foreach (array_merge(self::edge(), self::identity(), self::data()) as $control) {
                 self::$controls[$control->id] = $control;
             }
         }
@@ -64,6 +65,7 @@ class registry {
             }),
             new control('network', 'edge', [$observe, $enforce, $enforce]),
             new control('origin', 'edge', [$observe, $enforce, $enforce], static fn(): ?string => origin::obstacle()),
+            new control('limits', 'edge', [$observe, $enforce, $enforce]),
             new control('accounts', 'edge', [$observe, $observe, $enforce]),
         ];
     }
@@ -91,6 +93,20 @@ class registry {
             new control('roles', 'identity', [$observe, $enforce, $enforce]),
             new control('services', 'identity', [$observe, $enforce, $enforce]),
             new control('dormant', 'identity', [$observe, $enforce, $enforce]),
+        ];
+    }
+
+    /**
+     * Controls against taking data out of the site.
+     *
+     * @return control[]
+     */
+    private static function data(): array {
+        [$observe, $enforce] = [policy::OBSERVE, policy::ENFORCE];
+        return [
+            new control('exports', 'data', [$observe, $enforce, $enforce]),
+            new control('decoys', 'data', [$observe, $observe, $enforce], static fn(): ?string => decoys::ids()
+                ? null : get_string('obstacle_decoys', 'local_activeguard')),
         ];
     }
 }

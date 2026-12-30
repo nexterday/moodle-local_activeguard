@@ -32,6 +32,12 @@ $definitions = [
         'simplekeys' => true,
         'simpledata' => true,
     ],
+    // How often something happened in a short time.
+    'counters' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'simpledata' => true,
+    ],
     // What was recorded a short time ago, so that it is not recorded on every request.
     'once' => [
         'mode' => cache_store::MODE_APPLICATION,
