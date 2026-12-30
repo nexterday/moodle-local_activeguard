@@ -18,6 +18,7 @@ namespace local_activeguard\output;
 
 use local_activeguard\local\control\policy;
 use local_activeguard\local\control\registry;
+use local_activeguard\local\server_config;
 
 /**
  * The page where controls are switched.
@@ -71,12 +72,13 @@ class controls_page implements \renderable, \templatable {
      */
     private function export_control(\local_activeguard\local\control\control $control): array {
         $obstacle = $control->obstacle();
-        $present = policy::mode($control->id);
+        $present = policy::stored($control->id);
         return [
             'id' => $control->id,
             'name' => $control->name(),
             'text' => $control->description(),
             'obstacle' => $obstacle,
+            'fixed' => server_config::fixed_mode($control->id) !== null,
             'modes' => array_map(static fn(int $mode): array => [
                 'value' => $mode,
                 'text' => get_string('mode_' . $mode, 'local_activeguard'),

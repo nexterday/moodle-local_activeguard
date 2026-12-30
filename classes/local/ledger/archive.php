@@ -41,7 +41,7 @@ class archive {
             $count = self::write($file);
             return ['count' => $count, 'problems' => $problems, 'file' => hash_file('sha256', $file)];
         });
-        unset_config('lastcheck', 'local_activeguard');
+        last_check::forget();
         return $count;
     }
 

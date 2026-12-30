@@ -28,7 +28,7 @@
         "custom": false,
         "profiles": [{"id": "balanced", "name": "Balanced", "text": "For everyday use.", "chosen": true}],
         "areas": [{"name": "Edge", "state": "1 of 2 act", "controls": [
-            {"id": "headers", "name": "Browser protection", "text": "Adds headers.", "obstacle": null,
+            {"id": "headers", "name": "Browser protection", "text": "Adds headers.", "obstacle": null, "fixed": false,
              "modes": [{"value": 2, "text": "Enforce", "selected": true, "disabled": false}]}
         ]}]
     }
@@ -68,8 +68,9 @@
                             <label class="mb-0" for="local-activeguard-mode-{{id}}"><strong>{{name}}</strong></label>
                             <div>{{text}}</div>
                             {{#obstacle}}<div><em>{{obstacle}}</em></div>{{/obstacle}}
+                            {{#fixed}}<div><em>{{#str}} fixedmode, local_activeguard {{/str}}</em></div>{{/fixed}}
                         </div>
-                        <select class="form-select custom-select local-activeguard-mode" id="local-activeguard-mode-{{id}}" name="mode[{{id}}]">
+                        <select class="form-select custom-select local-activeguard-mode" id="local-activeguard-mode-{{id}}" name="mode[{{id}}]"{{#fixed}} disabled{{/fixed}}>
                             {{#modes}}<option value="{{value}}"{{#selected}} selected{{/selected}}{{#disabled}} disabled{{/disabled}}>{{text}}</option>{{/modes}}
                         </select>
                     </div>

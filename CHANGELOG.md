@@ -7,6 +7,21 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.11.0 - Unreleased
+
+- Accounts that can become an administrator are protected from managers: user name, email address, sign-in method and password. "Administrator for a time" asks for the password, and is not possible after somebody else has set it.
+- The last permanent administrator cannot be removed during a time as administrator.
+- Changes past Moodle are also looked for at each login.
+- Decoys: an account is suspended after the second decoy within an hour, not after the first. Pictures and frames in texts do not count.
+- `$CFG->local_activeguard_modes` in config.php fixes the mode of controls.
+- A list of approved administrators without a usable account no longer locks out everybody.
+- The result of the last check of the log is signed, and switching the recording off is recorded.
+- Limits for requests count single addresses, and a whole network with ten times as much.
+- Pages for settings show the stored values, so that saving does not make the values of a control permanent.
+- Files for the token of a web service are guarded like calls of web services.
+- Texts and packages with many findings are shortened to ten.
+- Service accounts that use web services keep their roles. Deleting a course with sealed grades is not reported as a change.
+
 ## 0.10.0 - Unreleased
 
 - New entries of the log can be sent outside every minute: to a web address as JSON or CEF, to a chat, or to the log service of the server. People have a name that changes every day.

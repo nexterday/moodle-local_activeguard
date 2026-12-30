@@ -17,6 +17,7 @@
 namespace local_activeguard\local\identity;
 
 use local_activeguard\local\control\policy;
+use local_activeguard\local\edge\stop;
 use local_activeguard\local\ledger\recorder;
 use local_activeguard\local\severity;
 
@@ -29,12 +30,35 @@ use local_activeguard\local\severity;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class service_guard {
+    /** @var string[] Pages that take files for the token of a web service, without calling one. */
+    private const FILE_PAGES = ['/webservice/pluginfile.php', '/webservice/upload.php'];
+
+    /**
+     * Checks requests for files. It stops the request itself, because no web service answers here.
+     */
+    public static function run(): void {
+        global $DB, $SCRIPT;
+        if (!in_array($SCRIPT ?? '', self::FILE_PAGES, true)) {
+            return;
+        }
+        $token = optional_param('token', '', PARAM_ALPHANUM);
+        $userid = $token === '' ? 0 : (int) $DB->get_field('external_tokens', 'userid', ['token' => $token], IGNORE_MULTIPLE);
+        if (!$userid) {
+            return;
+        }
+        try {
+            self::check($userid);
+        } catch (\moodle_exception $e) {
+            stop::request($e->getMessage());
+        }
+    }
+
     /**
      * Checks a call, after Moodle has found out whose token it is.
+     *
+     * @param int $userid
      */
-    public static function check(): void {
-        global $USER;
-        $userid = (int) $USER->id;
+    public static function check(int $userid): void {
         $mode = policy::mode('services');
         if ($mode !== policy::OFF && is_siteadmin($userid)) {
             self::record('admin_service', $mode, $userid);

@@ -144,24 +144,29 @@ class ledger {
     private static function seal_batch(string $key): int {
         global $DB;
         $transaction = $DB->start_delegated_transaction();
-        $head = self::head();
-        $rows = $DB->get_records_select(self::TABLE, 'seq IS NULL', null, 'id', '*', 0, self::BATCH);
-        foreach ($rows as $row) {
-            if (!self::is_genuine($row)) {
-                $row->eventtype = 'entry_rejected';
-                $row->severity = severity::CRITICAL;
-                $row->actorid = $row->targetid = 0;
-                $row->iphash = $row->payloadjson = null;
+        try {
+            $head = self::head();
+            $rows = $DB->get_records_select(self::TABLE, 'seq IS NULL', null, 'id', '*', 0, self::BATCH);
+            foreach ($rows as $row) {
+                if (!self::is_genuine($row)) {
+                    $row->eventtype = 'entry_rejected';
+                    $row->severity = severity::CRITICAL;
+                    $row->actorid = $row->targetid = 0;
+                    $row->iphash = $row->payloadjson = null;
+                }
+                $row->seq = $head->seq + 1;
+                $row->prevhash = $head->rowhash;
+                $row->keyid = keyring::id($key);
+                $row->datahash = signer::data_hash($row, $key);
+                $row->rowhash = signer::row_hash($row, $key);
+                $DB->update_record(self::TABLE, $row);
+                $head = $row;
             }
-            $row->seq = $head->seq + 1;
-            $row->prevhash = $head->rowhash;
-            $row->keyid = keyring::id($key);
-            $row->datahash = signer::data_hash($row, $key);
-            $row->rowhash = signer::row_hash($row, $key);
-            $DB->update_record(self::TABLE, $row);
-            $head = $row;
+            $transaction->allow_commit();
+        } catch (\Throwable $e) {
+            // Else a caller that goes on would leave the transaction open.
+            $transaction->rollback($e);
         }
-        $transaction->allow_commit();
         return count($rows);
     }
 
@@ -243,22 +248,27 @@ class ledger {
         global $DB;
         do {
             $transaction = $DB->start_delegated_transaction();
-            $rows = $DB->get_records_select(self::TABLE, "erased = 0 AND $where", $params, 'id', 'id, seq', 0, self::BATCH);
-            $found = count($rows);
-            if ($found) {
-                [$insql, $inparams] = $DB->get_in_or_equal(array_keys($rows), SQL_PARAMS_NAMED);
-                $DB->execute(
-                    'UPDATE {' . self::TABLE . "}
-                        SET erased = 1, actorid = 0, targetid = 0, iphash = NULL, payloadjson = NULL
-                      WHERE id $insql",
-                    $inparams
-                );
-                self::insert([
-                    'eventtype' => 'entries_erased',
-                    'payloadjson' => json_encode(['seqs' => array_map('intval', array_column($rows, 'seq'))]),
-                ]);
+            try {
+                $rows = $DB->get_records_select(self::TABLE, "erased = 0 AND $where", $params, 'id', 'id, seq', 0, self::BATCH);
+                $found = count($rows);
+                if ($found) {
+                    [$insql, $inparams] = $DB->get_in_or_equal(array_keys($rows), SQL_PARAMS_NAMED);
+                    $DB->execute(
+                        'UPDATE {' . self::TABLE . "}
+                            SET erased = 1, actorid = 0, targetid = 0, iphash = NULL, payloadjson = NULL
+                          WHERE id $insql",
+                        $inparams
+                    );
+                    self::insert([
+                        'eventtype' => 'entries_erased',
+                        'payloadjson' => json_encode(['seqs' => array_map('intval', array_column($rows, 'seq'))]),
+                    ]);
+                }
+                $transaction->allow_commit();
+            } catch (\Throwable $e) {
+                // Else a caller that goes on would leave the transaction open.
+                $transaction->rollback($e);
             }
-            $transaction->allow_commit();
         } while ($found === self::BATCH);
     }
 
@@ -290,14 +300,19 @@ class ledger {
             $head = self::head();
             $payload = $save() + ['upto' => $head->seq, 'hash' => $head->rowhash];
             $transaction = $DB->start_delegated_transaction();
-            self::insert([
-                'eventtype' => 'log_restarted',
-                'severity' => severity::CRITICAL,
-                'payloadjson' => json_encode($payload),
-            ]);
-            self::seal_batch(keyring::current());
-            $DB->delete_records_select(self::TABLE, 'seq <= ?', [$head->seq]);
-            $transaction->allow_commit();
+            try {
+                self::insert([
+                    'eventtype' => 'log_restarted',
+                    'severity' => severity::CRITICAL,
+                    'payloadjson' => json_encode($payload),
+                ]);
+                self::seal_batch(keyring::current());
+                $DB->delete_records_select(self::TABLE, 'seq <= ?', [$head->seq]);
+                $transaction->allow_commit();
+            } catch (\Throwable $e) {
+                // Else a caller that goes on would leave the transaction open.
+                $transaction->rollback($e);
+            }
         });
         if (!$done) {
             throw new \moodle_exception('locktimeout');
@@ -321,13 +336,18 @@ class ledger {
             return 0;
         }
         $transaction = $DB->start_delegated_transaction();
-        $count = $DB->count_records_select(self::TABLE, 'seq <= ?', [$upto]);
-        self::insert([
-            'eventtype' => 'entries_pruned',
-            'payloadjson' => json_encode(['upto' => $upto, 'hash' => $last->rowhash]),
-        ]);
-        $DB->delete_records_select(self::TABLE, 'seq <= ?', [$upto]);
-        $transaction->allow_commit();
+        try {
+            $count = $DB->count_records_select(self::TABLE, 'seq <= ?', [$upto]);
+            self::insert([
+                'eventtype' => 'entries_pruned',
+                'payloadjson' => json_encode(['upto' => $upto, 'hash' => $last->rowhash]),
+            ]);
+            $DB->delete_records_select(self::TABLE, 'seq <= ?', [$upto]);
+            $transaction->allow_commit();
+        } catch (\Throwable $e) {
+            // Else a caller that goes on would leave the transaction open.
+            $transaction->rollback($e);
+        }
         return $count;
     }
 }

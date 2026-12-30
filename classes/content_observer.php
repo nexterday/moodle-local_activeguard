@@ -21,6 +21,7 @@ use local_activeguard\local\content\package_scanner;
 use local_activeguard\local\content\restore_guard;
 use local_activeguard\local\content\secret_scanner;
 use local_activeguard\local\control\policy;
+use local_activeguard\local\grades\seals;
 
 /**
  * Looks at contents that somebody has saved.
@@ -63,6 +64,15 @@ class content_observer {
             return;
         }
         secret_scanner::scan((string) $event->objecttable, ['id' => (int) $event->objectid]);
+    }
+
+    /**
+     * A course was deleted, and its grades with it.
+     *
+     * @param \core\event\course_deleted $event
+     */
+    public static function course_deleted(\core\event\course_deleted $event): void {
+        seals::remove((int) $event->objectid, (int) $event->userid);
     }
 
     /**

@@ -17,6 +17,7 @@
 namespace local_activeguard;
 
 use local_activeguard\local\ledger\keyring;
+use local_activeguard\local\ledger\last_check;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\ledger\verifier;
 use local_activeguard\local\portions;
@@ -24,6 +25,7 @@ use local_activeguard\local\severity;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\local\ledger\ledger::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\local\ledger\keyring::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(last_check::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\local\ledger\signer::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\local\ledger\verifier::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\task\seal_ledger::class)]
@@ -37,6 +39,7 @@ use local_activeguard\local\severity;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_activeguard\local\ledger\ledger
  * @covers     \local_activeguard\local\ledger\keyring
+ * @covers     \local_activeguard\local\ledger\last_check
  * @covers     \local_activeguard\local\ledger\signer
  * @covers     \local_activeguard\local\ledger\verifier
  * @covers     \local_activeguard\local\portions
@@ -263,17 +266,18 @@ final class ledger_test extends \advanced_testcase {
         global $DB;
         $clock = $this->mock_clock_with_frozen(1000);
         $this->fill(3);
+        ob_start();
+        (new task\check_ledger())->execute();
         $clock->set_to(1000 + 400 * DAYSECS);
         $this->fill(1);
         $DB->set_field(ledger::TABLE, 'actorid', 9, ['seq' => 2]);
-        ob_start();
         (new task\check_ledger())->execute();
-        $this->assertFalse(json_decode(get_config('local_activeguard', 'lastcheck'))->ok);
+        $this->assertFalse(last_check::read()->ok);
         $this->assertEquals(4, $DB->count_records(ledger::TABLE));
         $DB->set_field(ledger::TABLE, 'actorid', 102, ['seq' => 2]);
         (new task\check_ledger())->execute();
         ob_end_clean();
-        $this->assertTrue(json_decode(get_config('local_activeguard', 'lastcheck'))->ok);
+        $this->assertTrue(last_check::read()->ok);
         // Entry 4 and the record of the deletion.
         $this->assertEquals(2, $DB->count_records(ledger::TABLE));
     }
@@ -289,13 +293,13 @@ final class ledger_test extends \advanced_testcase {
         $DB->delete_records(ledger::TABLE, ['seq' => 3]);
         for ($night = 1; $night <= 2; $night++) {
             (new task\check_ledger())->execute();
-            $this->assertFalse(json_decode(get_config('local_activeguard', 'lastcheck'))->ok);
+            $this->assertFalse(last_check::read()->ok);
         }
         // New entries that fill the place do not hide it.
         $this->fill(3);
         (new task\check_ledger())->execute();
         ob_end_clean();
-        $this->assertFalse(json_decode(get_config('local_activeguard', 'lastcheck'))->ok);
+        $this->assertFalse(last_check::read()->ok);
     }
 
     /**
@@ -325,5 +329,47 @@ final class ledger_test extends \advanced_testcase {
             }
         }
         $this->assertSame([], iterator_to_array(portions::read(ledger::TABLE, 'severity = ?', [9])));
+    }
+
+    /**
+     * A result that somebody has removed or written is noticed and recorded.
+     */
+    public function test_forged_result(): void {
+        global $DB;
+        $clock = $this->mock_clock_with_frozen(1000);
+        $this->fill(3);
+        $this->assertFalse(last_check::is_suspicious());
+        ob_start();
+        (new task\check_ledger())->execute();
+        $this->assertFalse(last_check::is_suspicious());
+        $clock->bump(3 * DAYSECS);
+        foreach (['', '{"time":1,"ok":true,"count":1,"seq":1}'] as $i => $forged) {
+            set_config('lastcheck', $forged, 'local_activeguard');
+            $this->assertTrue(last_check::is_suspicious());
+            (new task\check_ledger())->execute();
+            $this->assertFalse(last_check::is_suspicious());
+            $this->assertSame($i + 1, $DB->count_records(ledger::TABLE, ['eventtype' => 'check_tampered']));
+        }
+        ob_end_clean();
+    }
+
+    /**
+     * A fault while signing leaves no open transaction behind.
+     */
+    public function test_fault_while_signing(): void {
+        global $CFG, $DB;
+        $table = $CFG->phpunit_prefix . ledger::TABLE;
+        $this->preventResetByRollback();
+        $this->fill(1);
+        ledger::append('drill', severity::INFO);
+        $DB->change_database_structure("ALTER TABLE $table RENAME COLUMN keyid TO keyidold");
+        try {
+            ledger::seal();
+            $this->fail('No fault');
+        } catch (\dml_exception $e) {
+            $this->assertFalse($DB->is_transaction_started());
+        } finally {
+            $DB->change_database_structure("ALTER TABLE $table RENAME COLUMN keyidold TO keyid");
+        }
     }
 }

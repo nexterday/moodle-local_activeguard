@@ -40,6 +40,28 @@ class recorder {
         if (server_config::is_bypassed() || !get_config('local_activeguard', 'recording')) {
             return;
         }
+        self::write_always($type, $severity, $payload, $actorid, $targetid);
+    }
+
+    /**
+     * Writes an entry also if recording is off. Only for the end of the recording itself.
+     *
+     * @param string $type
+     * @param int $severity
+     * @param array $payload
+     * @param int $actorid
+     * @param int $targetid
+     */
+    public static function write_always(
+        string $type,
+        int $severity,
+        array $payload = [],
+        int $actorid = 0,
+        int $targetid = 0
+    ): void {
+        if (server_config::is_bypassed()) {
+            return;
+        }
         try {
             ledger::append($type, $severity, $payload, $actorid, $targetid);
         } catch (\Throwable $e) {

@@ -186,8 +186,16 @@ final class identity_test extends \advanced_testcase {
         pinned_admins::run();
         $this->assertSame((string) $admin, $CFG->siteadmins);
 
-        // Whoever is not named cannot switch it on.
+        // A list without any usable account would lock out everybody.
         $CFG->config_php_settings['local_activeguard_pinned_admins'] = '999999';
+        $CFG->siteadmins = "$admin,$stranger";
+        pinned_admins::run();
+        $this->assertTrue(is_siteadmin($admin));
+        $this->assertSame('critical', (new check\pinnedadmins())->get_result()->get_status());
+        $this->assertNotNull(pinned_admins::obstacle());
+
+        // Whoever is not named cannot switch it on.
+        $CFG->config_php_settings['local_activeguard_pinned_admins'] = (string) $admin;
         $this->setUser($stranger);
         $this->assertNotNull(pinned_admins::obstacle());
     }
@@ -379,7 +387,7 @@ final class identity_test extends \advanced_testcase {
      * Web services work for service accounts, but not for administrators.
      */
     public function test_services(): void {
-        $check = fn(): bool => $this->is_stopped([service_guard::class, 'check']);
+        $check = fn(): bool => $this->is_stopped(static fn() => service_guard::check((int) $GLOBALS['USER']->id));
         $this->assertFalse($check());
         $this->assertSame(1, $this->count_entries('admin_service'));
         $this->enforce('services');
@@ -393,6 +401,31 @@ final class identity_test extends \advanced_testcase {
         $this->assertTrue($check());
         $this->setUser($this->getDataGenerator()->create_user());
         $this->assertFalse($check());
+    }
+
+    /**
+     * Files that belong to a token are guarded too, although no web service answers.
+     */
+    public function test_services_files(): void {
+        global $DB, $SCRIPT;
+        $this->enforce('services');
+        $user = $this->getDataGenerator()->create_user();
+        foreach (['aaa' => get_admin()->id, 'bbb' => $user->id] as $token => $userid) {
+            $DB->insert_record('external_tokens', [
+                'token' => $token, 'tokentype' => EXTERNAL_TOKEN_PERMANENT, 'userid' => $userid, 'externalserviceid' => 1,
+                'contextid' => 1, 'creatorid' => 2, 'timecreated' => 1,
+            ]);
+        }
+        $this->setUser(null);
+        $visit = function (string $token): bool {
+            $_GET['token'] = $token;
+            return $this->is_stopped([service_guard::class, 'run']);
+        };
+        $SCRIPT = '/webservice/pluginfile.php';
+        $this->assertSame([true, false, false], [$visit('aaa'), $visit('bbb'), $visit('zzz')]);
+        $SCRIPT = '/pluginfile.php';
+        $this->assertFalse($visit('aaa'));
+        unset($_GET['token']);
     }
 
     /**

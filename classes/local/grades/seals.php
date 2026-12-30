@@ -102,6 +102,10 @@ class seals {
             if ($item && self::is_same($item, $seal->signature)) {
                 continue;
             }
+            if (!$item && !$DB->record_exists('course', ['id' => $seal->courseid])) {
+                // The whole course is gone, which is a matter of its own.
+                continue;
+            }
             $DB->set_field(self::TABLE, 'timechanged', $now, ['id' => $seal->id]);
             $context = \context_course::instance($seal->courseid, IGNORE_MISSING);
             $history = self::count_history($seal);

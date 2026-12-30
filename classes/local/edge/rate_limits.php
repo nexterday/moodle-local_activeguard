@@ -30,15 +30,29 @@ use local_activeguard\local\severity;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class rate_limits {
-    /** @var array[] By page: what is counted (network or token), whether only forms count, how often, in how many seconds. */
+    /** @var array[] By page: what is counted (address or token), whether only forms count, how often, in how many seconds. */
     private const RULES = [
-        '/login/forgot_password.php' => ['network', true, 30, 600],
-        '/login/signup.php' => ['network', true, 60, 600],
-        '/login/token.php' => ['network', false, 200, 600],
+        '/login/forgot_password.php' => ['address', true, 60, 600],
+        '/login/signup.php' => ['address', true, 120, 600],
+        '/login/token.php' => ['address', false, 600, 600],
         '/calendar/export_execute.php' => ['authtoken', false, 60, 600],
         '/webservice/rest/server.php' => ['wstoken', false, 1200, 60],
         '/webservice/soap/server.php' => ['wstoken', false, 1200, 60],
     ];
+
+    /** @var int How many times more a whole network may ask than one address. A campus can have many people in one. */
+    private const NETWORK = 10;
+
+    /**
+     * One address. For IPv6 the first 64 bits, because one device has all the others.
+     *
+     * @param string $address
+     * @return string
+     */
+    private static function address(string $address): string {
+        $packed = @inet_pton($address);
+        return $packed === false ? '' : bin2hex(substr($packed, 0, 8));
+    }
 
     /**
      * Counts the request.
@@ -55,18 +69,16 @@ class rate_limits {
             return;
         }
         $limit *= max(1, (int) get_config('local_activeguard', 'limitfactor'));
-        // Without a token, or with changing ones, the network counts.
-        $source = $what === 'network' ? '' : optional_param($what, '', PARAM_ALPHANUM);
         $network = session_guard::network(getremoteaddr(''));
-        [$count, $wait] = counter::add("$SCRIPT/" . ($source !== '' ? $source : $network), $seconds);
-        if ($source !== '') {
-            [$all, $waitall] = counter::add("$SCRIPT/$network", $seconds);
-            if ($all > 5 * $limit) {
-                [$count, $wait] = [$all, $waitall];
+        [$count, $wait] = counter::add("$SCRIPT/$network", $seconds);
+        if ($count <= self::NETWORK * $limit) {
+            // Without a token the address counts. Whoever changes the token each time meets the limit of the network.
+            $token = $what === 'address' ? '' : optional_param($what, '', PARAM_ALPHANUM);
+            $source = $token !== '' ? $token : self::address(getremoteaddr(''));
+            [$count, $wait] = counter::add("$SCRIPT/one/$source", $seconds);
+            if ($count <= $limit) {
+                return;
             }
-        }
-        if ($count <= $limit) {
-            return;
         }
         recorder::write_once("$SCRIPT/$network", HOURSECS, 'too_many_requests', severity::WARNING, [
             'mode' => $mode, 'page' => $SCRIPT, 'limit' => $limit,

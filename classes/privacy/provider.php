@@ -43,7 +43,7 @@ class provider implements
     \core_privacy\local\request\plugin\provider {
     /** @var string[][] Other tables with one person in each row, and what they hold. The first column is the person. */
     private const TABLES = [
-        anchors::TABLE => ['userid', 'signature', 'timechanged'],
+        anchors::TABLE => ['userid', 'signature', 'hashformat', 'blocked', 'timechanged'],
         elevation::TABLE => ['userid', 'sessionhash', 'reason', 'ticketref', 'timestart', 'timeexpires', 'timeended'],
         seals::TABLE => ['usermodified', 'courseid', 'timecreated'],
     ];
@@ -64,6 +64,13 @@ class provider implements
                 "privacy:metadata:$short"
             );
         }
+        $collection->add_subsystem_link('core_message', [], 'privacy:metadata:message');
+        $sent = ['actor', 'about', 'source', 'event', 'time'];
+        $collection->add_external_location_link(
+            'outside',
+            array_combine($sent, array_map(static fn(string $name): string => "privacy:metadata:outside:$name", $sent)),
+            'privacy:metadata:outside'
+        );
         return $collection->add_database_table(
             ledger::TABLE,
             array_combine($fields, array_map(static fn(string $field): string => "privacy:metadata:ledger:$field", $fields)),

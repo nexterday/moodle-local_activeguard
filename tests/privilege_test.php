@@ -38,6 +38,9 @@ use local_activeguard\local\privilege\elevation;
  * @covers     \local_activeguard\output\elevate_page
  */
 final class privilege_test extends \advanced_testcase {
+    /** @var string Password of the person. */
+    private const PASSWORD = 'Orchid-7-harbour';
+
     protected function setUp(): void {
         global $DB;
         parent::setUp();
@@ -55,7 +58,7 @@ final class privilege_test extends \advanced_testcase {
      */
     private function login_eligible(\core\clock $clock): int {
         global $CFG, $USER;
-        $user = $this->getDataGenerator()->create_user();
+        $user = $this->getDataGenerator()->create_user(['password' => self::PASSWORD]);
         $this->setUser($user);
         $USER->currentlogin = $clock->time();
         $CFG->config_php_settings['local_activeguard_elevatable'] = $user->id . ', 999999';
@@ -83,7 +86,7 @@ final class privilege_test extends \advanced_testcase {
         $clock = $this->mock_clock_with_frozen();
         $userid = $this->login_eligible($clock);
         $this->assertFalse($this->is_admin_next($userid));
-        elevation::start(30, ' Restore a course ', '4711');
+        elevation::start(30, ' Restore a course ', '4711', self::PASSWORD);
         $this->assertTrue($this->is_admin_next($userid));
         $this->assertTrue(has_capability('moodle/site:config', \context_system::instance()));
         $this->assertSame(1, elevation::count_running());
@@ -102,8 +105,8 @@ final class privilege_test extends \advanced_testcase {
     public function test_end(): void {
         global $DB;
         $userid = $this->login_eligible($this->mock_clock_with_frozen());
-        elevation::start(60, 'One', '');
-        elevation::start(15, 'Two', '');
+        elevation::start(60, 'One', '', self::PASSWORD);
+        elevation::start(15, 'Two', '', self::PASSWORD);
         $this->assertSame(1, elevation::count_running());
         elevation::end($userid);
         $this->assertFalse($this->is_admin_next($userid));
@@ -117,7 +120,7 @@ final class privilege_test extends \advanced_testcase {
     public function test_forged(): void {
         global $CFG, $DB;
         $userid = $this->login_eligible($this->mock_clock_with_frozen());
-        elevation::start(15, 'One', '');
+        elevation::start(15, 'One', '', self::PASSWORD);
         $row = $DB->get_record(elevation::TABLE, []);
         $DB->set_field(elevation::TABLE, 'timeexpires', $row->timeexpires + DAYSECS);
         $this->assertFalse($this->is_admin_next($userid));
@@ -135,16 +138,19 @@ final class privilege_test extends \advanced_testcase {
      */
     public function test_refused(): void {
         global $CFG, $DB, $USER;
+        $_SERVER['HTTP_USER_AGENT'] = 'Test';
         $clock = $this->mock_clock_with_frozen();
         $userid = $this->login_eligible($clock);
-        $try = function (int $minutes = 15, string $reason = 'Why'): string {
+        $try = function (int $minutes = 15, string $reason = 'Why', string $password = self::PASSWORD): string {
             try {
-                elevation::start($minutes, $reason, '');
+                elevation::start($minutes, $reason, '', $password);
             } catch (\moodle_exception $e) {
                 return $e->errorcode;
             }
             return '';
         };
+        $this->assertSame('elevate_wrongpassword', $try(15, 'Why', 'wrong'));
+        $this->assertSame('elevate_wrongpassword', $try(15, 'Why', ''));
         $this->assertSame('invalidformdata', $try(9999));
         $this->assertSame('invalidformdata', $try(15, '  '));
         $USER->currentlogin = $clock->time() - HOURSECS;
@@ -171,7 +177,7 @@ final class privilege_test extends \advanced_testcase {
         global $CFG, $DB;
         $userid = $this->login_eligible($this->mock_clock_with_frozen());
         $new = $this->getDataGenerator()->create_user()->id;
-        elevation::start(15, 'New colleague', '');
+        elevation::start(15, 'New colleague', '', self::PASSWORD);
         elevation::run();
         // What the page of Moodle does.
         $old = $CFG->siteadmins;
@@ -212,7 +218,7 @@ final class privilege_test extends \advanced_testcase {
     public function test_page(): void {
         global $PAGE;
         $userid = $this->login_eligible($this->mock_clock_with_frozen());
-        elevation::start(15, 'A & B <b>x</b>', '4711');
+        elevation::start(15, 'A & B <b>x</b>', '4711', self::PASSWORD);
         $PAGE->set_url('/local/activeguard/elevate.php');
         $output = $PAGE->get_renderer('core');
         $data = (new output\elevate_page($userid, elevation::present($userid), 0))->export_for_template($output);
@@ -246,6 +252,12 @@ final class privilege_test extends \advanced_testcase {
         $give('manager', $course, $long);
         $give('editingteacher', $category, $long);
         $give('manager', $system, $long, 'auth_ldap');
+        // A service account calls web services, which Moodle does not count as a visit.
+        $service = $DB->get_field('role_assignments', 'userid', ['id' => $give('manager', $system, $long)]);
+        $DB->insert_record('external_tokens', [
+            'token' => 'abc', 'tokentype' => EXTERNAL_TOKEN_PERMANENT, 'userid' => $service, 'externalserviceid' => 1,
+            'contextid' => 1, 'creatorid' => 2, 'timecreated' => 1, 'lastaccess' => time(),
+        ]);
         $new = $give('manager', $system, 0);
         $DB->set_field('role_assignments', 'timemodified', time(), ['id' => $new]);
         $this->assertSame($dormant, array_map('intval', array_keys(dormant_roles::find())));
@@ -276,5 +288,37 @@ final class privilege_test extends \advanced_testcase {
         $this->assertSame('info', $status());
         set_config('messagingallusers', 1);
         $this->assertSame('warning', $status());
+    }
+
+    /**
+     * The last permanent administrator stays, whoever saves the list.
+     */
+    public function test_last_admin(): void {
+        global $CFG, $DB;
+        $userid = $this->login_eligible($this->mock_clock_with_frozen());
+        $stored = $CFG->siteadmins;
+        elevation::start(15, 'Cleaning up', '', self::PASSWORD);
+        elevation::run();
+        $old = $CFG->siteadmins;
+        set_config('siteadmins', (string) $userid);
+        add_to_config_log('siteadmins', $old, (string) $userid, 'core');
+        $this->assertSame($stored, $DB->get_field('config', 'value', ['name' => 'siteadmins']));
+        $this->assertSame(1, $DB->count_records(ledger::TABLE, ['eventtype' => 'setting_restored']));
+    }
+
+    /**
+     * Without an entry in the log there is no right.
+     */
+    public function test_not_recorded(): void {
+        $userid = $this->login_eligible($this->mock_clock_with_frozen());
+        set_config('storedkey', 'broken', 'local_activeguard');
+        try {
+            elevation::start(15, 'Why', '', self::PASSWORD);
+            $this->fail('Started');
+        } catch (\Throwable $e) {
+            unset_config('storedkey', 'local_activeguard');
+            $this->assertNull(elevation::present($userid));
+            $this->assertFalse($this->is_admin_next($userid));
+        }
     }
 }

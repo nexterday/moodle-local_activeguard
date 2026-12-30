@@ -16,6 +16,7 @@
 
 namespace local_activeguard\form;
 
+use local_activeguard\local\identity\privileged;
 use local_activeguard\local\privilege\elevation;
 
 defined('MOODLE_INTERNAL') || die();
@@ -49,6 +50,13 @@ class elevate_form extends \moodleform {
         }
         $form->addElement('select', 'minutes', get_string('elevate_time', 'local_activeguard'), $options);
         $form->setDefault('minutes', 30);
+        if (privileged::has_password()) {
+            $form->addElement('password', 'password', get_string('elevate_password', 'local_activeguard'), [
+                'autocomplete' => 'current-password', 'size' => 20,
+            ]);
+            $form->setType('password', PARAM_RAW);
+            $form->addRule('password', null, 'required', null, 'client');
+        }
         $this->add_action_buttons(false, get_string('elevate_start', 'local_activeguard'));
     }
 
@@ -63,6 +71,9 @@ class elevate_form extends \moodleform {
         $errors = parent::validation($data, $files);
         if (trim($data['reason']) === '') {
             $errors['reason'] = get_string('required');
+        }
+        if (!$errors && privileged::has_password() && !privileged::confirm_password((string) ($data['password'] ?? ''))) {
+            $errors['password'] = get_string('elevate_wrongpassword', 'local_activeguard');
         }
         return $errors;
     }

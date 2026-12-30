@@ -38,6 +38,9 @@ class package_scanner {
     /** @var int The largest file in a package that is looked at. */
     private const MAX_FILE = 5000000;
 
+    /** @var int The most findings of one activity. */
+    private const MAX_FINDINGS = 10;
+
     /** @var int The most code of one package that is looked at. */
     private const MAX_ALL = 100000000;
 
@@ -73,13 +76,18 @@ class package_scanner {
         $count = 0;
         foreach (get_file_storage()->get_area_files($contextid, $component, $area, false, 'id', false) as $file) {
             $path = $file->copy_content_to_temp('activeguard');
-            foreach ($path ? self::scan_archive($path) : [] as $host) {
-                findings::add('packages', 'package', "$module/$contextid/" . $file->get_filename() . ": $host", $contextid, $host);
-                $count++;
+            if (!$path) {
+                continue;
             }
-            if ($path) {
-                unlink($path);
+            $place = "$module/$contextid/" . $file->get_filename();
+            foreach (self::scan_archive($path) as $host) {
+                if (++$count > self::MAX_FINDINGS) {
+                    findings::add('packages', 'toomany', $place, $contextid);
+                    break;
+                }
+                findings::add('packages', 'package', "$place: $host", $contextid, $host);
             }
+            unlink($path);
         }
         if (!$count) {
             findings::sweep('packages', $start + 1, "$module/$contextid/");

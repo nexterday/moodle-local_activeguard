@@ -307,4 +307,19 @@ final class grades_ai_test extends \advanced_testcase {
             $this->assertTrue(server_config::has_unusable_key());
         }
     }
+
+    /**
+     * Deleting a course is no manipulation of its grades.
+     */
+    public function test_seals_deleted_course(): void {
+        global $DB;
+        [$course] = $this->create_grades();
+        seals::seal((int) $course->id, 2);
+        ob_start();
+        delete_course($course->id, false);
+        ob_end_clean();
+        $this->assertSame(0, $DB->count_records(seals::TABLE));
+        $this->assertSame(0, seals::check());
+        $this->assertSame(0, $DB->count_records(ledger::TABLE, ['eventtype' => 'sealed_grades_changed']));
+    }
 }

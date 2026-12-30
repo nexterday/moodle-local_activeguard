@@ -19,6 +19,8 @@ namespace local_activeguard;
 use core\event\base;
 use local_activeguard\local\edge\runtime_settings;
 use local_activeguard\local\identity\anchors;
+use local_activeguard\local\identity\pinned_admins;
+use local_activeguard\local\identity\privileged;
 use local_activeguard\local\identity\role_quarantine;
 use local_activeguard\local\identity\session_guard;
 use local_activeguard\local\ledger\recorder;
@@ -44,6 +46,9 @@ class observer {
     /** @var string[] Plugins whose settings are all watched. */
     private const WATCHED_PLUGINS = ['local_activeguard', 'tool_mfa', 'auth_antihammer', 'local_csp', 'tool_registrationrules'];
 
+    /** @var string[] Settings of this plugin that decide whether anybody notices something. */
+    private const OWN_EYES = ['recording', 'alerts', 'outsideformat', 'outsideurl'];
+
     /**
      * A setting was changed. Only its name is recorded, because values can hold secrets.
      *
@@ -62,10 +67,16 @@ class observer {
         }
         if ($iscore && $name === 'siteadmins') {
             self::admins_changed($event);
-            elevation::admins_changed((string) $event->other['value']);
+            elevation::admins_changed((string) $event->other['value'], (string) $event->other['oldvalue']);
             return;
         }
-        self::record($event, 'setting_changed', severity::WARNING, ['name' => $name, 'plugin' => $iscore ? 'core' : $plugin]);
+        $details = ['name' => $name, 'plugin' => $iscore ? 'core' : $plugin];
+        if ($plugin === 'local_activeguard' && in_array($name, self::OWN_EYES, true)) {
+            // Moodle has stored the new value already, so without this the end of the recording would not be recorded.
+            recorder::write_always('setting_changed', severity::CRITICAL, $details, (int) $event->userid);
+            return;
+        }
+        self::record($event, 'setting_changed', severity::WARNING, $details);
         if ($iscore) {
             runtime_settings::changed($name, (string) ($event->other['value'] ?? ''), (int) $event->userid);
         }
@@ -79,6 +90,8 @@ class observer {
     private static function admins_changed(\core\event\config_log_created $event): void {
         $old = self::ids($event->other['oldvalue']);
         $new = self::ids($event->other['value'] ?? '');
+        // Those without approval are missing in the list of the page, so saving it removes them for good.
+        $old = array_unique(array_merge($old, pinned_admins::strangers()));
         foreach (array_diff($new, $old) as $userid) {
             self::record($event, 'admin_added', severity::CRITICAL, [], $userid);
         }
@@ -116,7 +129,9 @@ class observer {
      * @param \core\event\user_loggedin $event
      */
     public static function logged_in(\core\event\user_loggedin $event): void {
+        privileged::logged_in();
         session_guard::logged_in((int) $event->userid);
+        anchors::check_login((int) $event->userid);
     }
 
     /**
@@ -125,7 +140,7 @@ class observer {
      * @param base $event
      */
     public static function account_changed(base $event): void {
-        anchors::renew((int) $event->relateduserid);
+        anchors::renew((int) $event->relateduserid, $event instanceof \core\event\user_password_updated);
     }
 
     /**

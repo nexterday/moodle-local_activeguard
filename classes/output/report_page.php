@@ -20,6 +20,7 @@ use local_activeguard\local\control\policy;
 use local_activeguard\local\control\registry;
 use local_activeguard\local\dashboard;
 use local_activeguard\local\findings;
+use local_activeguard\local\ledger\last_check;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\outside\formatter;
 use local_activeguard\local\severity;
@@ -69,7 +70,7 @@ class report_page implements \renderable, \templatable {
         foreach ($rows as $row) {
             $sums[(int) $row->severity] += (int) $row->number;
         }
-        $last = json_decode((string) get_config('local_activeguard', 'lastcheck'));
+        $last = last_check::read();
         $levels = array_count_values(array_column(dashboard::checks()->data, 'level'));
         return [
             'site' => format_string($SITE->fullname, true, ['context' => \context_system::instance(), 'escape' => false]),

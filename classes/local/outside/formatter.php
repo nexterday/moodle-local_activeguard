@@ -37,6 +37,9 @@ class formatter {
         'days', 'profile', 'problems',
     ];
 
+    /** @var string[] Rules whose place holds a name that people have chosen. */
+    private const NAMED_BY_PEOPLE = ['package', 'toomany', 'largefile', 'toolemail', 'toolmembers', 'webfile'];
+
     /** @var int[] Levels of the format CEF, from 0 to 10. */
     private const LEVELS = [severity::INFO => 3, severity::WARNING => 6, severity::CRITICAL => 9];
 
@@ -51,6 +54,10 @@ class formatter {
         $payload = json_decode((string) $row->payloadjson, true) ?: [];
         // The name of a setting is no secret, but in other entries a name can belong to a person.
         $allowed = array_merge(self::DETAILS, $row->eventtype === 'setting_changed' ? ['name', 'plugin'] : []);
+        if (in_array($payload['rule'] ?? '', self::NAMED_BY_PEOPLE, true)) {
+            // Here the place has the name of a file or a tool, which somebody has chosen.
+            unset($payload['place']);
+        }
         $details = array_filter(array_intersect_key($payload, array_flip($allowed)), 'is_scalar');
         return [
             'time' => gmdate('Y-m-d\TH:i:s\Z', (int) $row->timecreated),

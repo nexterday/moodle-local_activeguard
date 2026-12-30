@@ -54,10 +54,13 @@ class dormant_roles {
                JOIN {user} u ON u.id = ra.userid
               WHERE r.archetype IN ('manager', 'coursecreator') AND c.contextlevel IN (:site, :category) AND ra.component = ''
                     AND u.lastaccess < :access AND u.timecreated < :created AND ra.timemodified < :given
+                    AND NOT EXISTS (SELECT 1 FROM {external_tokens} t WHERE t.userid = u.id AND t.lastaccess >= :token)
            ORDER BY ra.id",
             [
                 'site' => CONTEXT_SYSTEM, 'category' => CONTEXT_COURSECAT,
                 'access' => $since, 'created' => $since, 'given' => $since,
+                // A call of a web service does not count as a visit of the account.
+                'token' => $since,
             ],
             0,
             $limit

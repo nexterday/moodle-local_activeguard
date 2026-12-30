@@ -17,6 +17,7 @@
 namespace local_activeguard\local\edge;
 
 use local_activeguard\local\control\policy;
+use local_activeguard\local\identity\session_guard;
 use local_activeguard\local\ledger\recorder;
 use local_activeguard\local\server_config;
 use local_activeguard\local\severity;
@@ -45,7 +46,8 @@ class origin {
             return;
         }
         recorder::write_once(
-            getremoteaddr(''),
+            // Headers with an address are worth nothing here, because the request did not come through the proxy.
+            session_guard::network($_SERVER['REMOTE_ADDR'] ?? ''),
             HOURSECS,
             'origin_bypassed',
             severity::WARNING,

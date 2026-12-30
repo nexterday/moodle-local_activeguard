@@ -16,8 +16,11 @@
 
 namespace local_activeguard\task;
 
+use local_activeguard\local\ledger\last_check;
 use local_activeguard\local\ledger\ledger;
+use local_activeguard\local\ledger\recorder;
 use local_activeguard\local\ledger\verifier;
+use local_activeguard\local\severity;
 
 /**
  * Checks the security log every night and deletes what is older than the retention period.
@@ -46,16 +49,20 @@ class check_ledger extends \core\task\scheduled_task {
             return;
         }
         // The end of the last correct check has to be there still, else a shortened log would look fine from now on.
-        $last = json_decode((string) get_config('local_activeguard', 'lastcheck'));
+        if (last_check::is_suspicious()) {
+            recorder::write('check_tampered', severity::CRITICAL);
+            ledger::seal();
+        }
+        $last = last_check::read();
         $report = (new verifier())->run($last->seq ?? 0, $last->rowhash ?? '');
         $now = \core\di::get(\core\clock::class)->time();
-        set_config('lastcheck', json_encode([
+        last_check::store([
             'time' => $now,
             'ok' => $report->ok,
             'count' => $report->count,
             'seq' => $report->ok ? $report->seq : ($last->seq ?? 0),
             'rowhash' => $report->ok ? $report->rowhash : ($last->rowhash ?? ''),
-        ]), 'local_activeguard');
+        ]);
         mtrace("Entries: {$report->count}, problems: " . count($report->problems));
         if (!$report->ok) {
             // What was changed is evidence, so nothing is deleted until somebody has looked at it.

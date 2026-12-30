@@ -56,6 +56,7 @@ $callbacks = [
         '\mod_lesson\event\page_created' => 'text_saved',
         '\mod_lesson\event\page_updated' => 'text_saved',
         '\core\event\course_restored' => 'course_restored',
+        '\core\event\course_deleted' => 'course_deleted',
     ],
 ];
 foreach ($callbacks as $class => $events) {

@@ -42,6 +42,8 @@ final class observer_test extends \advanced_testcase {
         $DB->delete_records(ledger::TABLE);
         // PHPUnit empties the folder with the key file of the site after each test.
         unset_config('storedkey', 'local_activeguard');
+        // Forgets whose rights an earlier test has taken away.
+        local\identity\pinned_admins::run();
         $this->setAdminUser();
     }
 
@@ -150,6 +152,11 @@ final class observer_test extends \advanced_testcase {
      */
     public function test_off(): void {
         global $CFG;
+        // Switching it off is the last thing that is recorded.
+        set_config('recording', 0, 'local_activeguard');
+        add_to_config_log('recording', '1', '0', 'local_activeguard');
+        $this->assertEquals([['setting_changed', ['name' => 'recording', 'plugin' => 'local_activeguard']]], $this->entries());
+        $GLOBALS['DB']->delete_records(ledger::TABLE);
         set_config('recording', 0, 'local_activeguard');
         add_to_config_log('forcelogin', '1', '0', null);
         set_config('recording', 1, 'local_activeguard');

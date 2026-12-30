@@ -32,6 +32,33 @@ use local_activeguard\local\severity;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class pinned_admins {
+    /** @var int[] Whose rights were taken away in this request. */
+    private static array $strangers = [];
+
+    /**
+     * Whose rights were taken away in this request.
+     *
+     * @return int[]
+     */
+    public static function strangers(): array {
+        return self::$strangers;
+    }
+
+    /**
+     * Whether at least one approved administrator can log in.
+     *
+     * @return bool
+     */
+    public static function has_usable(): bool {
+        global $DB;
+        $approved = self::approved();
+        if (!$approved) {
+            return false;
+        }
+        [$insql, $params] = $DB->get_in_or_equal($approved);
+        return $DB->record_exists_select('user', "id $insql AND deleted = 0 AND suspended = 0", $params);
+    }
+
     /**
      * Takes away the rights of administrators that nobody has approved, for this request.
      *
@@ -41,6 +68,7 @@ class pinned_admins {
         global $CFG;
         $mode = policy::mode('admins');
         $approved = self::approved();
+        self::$strangers = [];
         if ($mode === policy::OFF || !$approved) {
             return;
         }
@@ -49,9 +77,10 @@ class pinned_admins {
         if (!$strangers) {
             return;
         }
-        if ($mode === policy::ENFORCE) {
+        if ($mode === policy::ENFORCE && self::has_usable()) {
             // Never without any administrator.
-            $CFG->siteadmins = implode(',', array_intersect($present, $approved) ?: server_config::pinned_admins());
+            $CFG->siteadmins = implode(',', array_intersect($present, $approved) ?: $approved);
+            self::$strangers = array_values($strangers);
         }
         foreach ($strangers as $userid) {
             recorder::write_once((string) $userid, DAYSECS, 'admin_unapproved', severity::CRITICAL, ['mode' => $mode], 0, $userid);
@@ -76,6 +105,9 @@ class pinned_admins {
         $approved = self::approved();
         if (!$approved) {
             return get_string('obstacle_admins', 'local_activeguard');
+        }
+        if (!self::has_usable()) {
+            return get_string('pinned_unusable', 'local_activeguard');
         }
         return server_config::is_command() || in_array(privileged::present_id(), $approved, true)
             ? null : get_string('obstacle_adminsself', 'local_activeguard');

@@ -132,7 +132,7 @@ final class dataloss_test extends \advanced_testcase {
         $_SERVER['REMOTE_ADDR'] = '192.0.2.7';
         $page = '/login/forgot_password.php';
         $visit = fn(array $post = []): int => $this->visit([rate_limits::class, 'run'], $page, [], $post);
-        for ($i = 0; $i < 30; $i++) {
+        for ($i = 0; $i < 60; $i++) {
             $this->assertSame(0, $visit(['username' => 'x']));
         }
         $this->assertSame(429, $visit(['username' => 'x']));
@@ -141,7 +141,11 @@ final class dataloss_test extends \advanced_testcase {
         $this->assertSame(1, $this->count_entries('too_many_requests'));
         $_SERVER['REMOTE_ADDR'] = '198.51.100.7';
         $this->assertSame(0, $visit(['username' => 'x']));
-        $_SERVER['REMOTE_ADDR'] = '192.0.2.8';
+        // A neighbour has an own number, but the whole network has one too.
+        for ($i = 1; $i <= 538; $i++) {
+            $_SERVER['REMOTE_ADDR'] = '192.0.2.' . (10 + $i % 200);
+            $this->assertSame(0, $visit(['username' => 'x']), $i);
+        }
         $this->assertSame(429, $visit(['username' => 'x']));
         set_config('limitfactor', 2, 'local_activeguard');
         $this->assertSame(0, $visit(['username' => 'x']));
@@ -164,7 +168,7 @@ final class dataloss_test extends \advanced_testcase {
         }
         $this->assertSame(429, $visit('same'));
         $this->assertSame(0, $visit('other'));
-        for ($i = 0; $i < 250; $i++) {
+        for ($i = 0; $i < 540; $i++) {
             $visit("t$i");
         }
         $this->assertSame(429, $visit('new'));
@@ -215,7 +219,16 @@ final class dataloss_test extends \advanced_testcase {
             'token' => 'abc', 'tokentype' => EXTERNAL_TOKEN_PERMANENT, 'userid' => $person->id, 'externalserviceid' => 1,
             'contextid' => 1, 'creatorid' => 2, 'timecreated' => 1,
         ]);
-        $this->assertSame(403, $visit($decoy));
+        // One visit can come from a link, and a picture in a text is none.
+        $second = decoys::create('Mara', 'Olsen');
+        $this->assertSame(0, $visit($decoy));
+        $this->assertSame(0, $visit($decoy));
+        $_SERVER['HTTP_SEC_FETCH_DEST'] = 'image';
+        $this->assertSame(0, $visit($second));
+        $_SERVER['HTTP_SEC_FETCH_DEST'] = 'document';
+        $this->assertEquals(0, $DB->get_field('user', 'suspended', ['id' => $person->id]));
+        $this->assertSame(403, $visit($second));
+        unset($_SERVER['HTTP_SEC_FETCH_DEST']);
         $this->assertEquals(1, $DB->get_field('user', 'suspended', ['id' => $person->id]));
         $this->assertFalse($DB->record_exists('external_tokens', ['userid' => $person->id]));
         $this->assertSame(1, $this->count_entries('account_locked'));
@@ -225,7 +238,7 @@ final class dataloss_test extends \advanced_testcase {
         $this->assertSame(0, $visit($decoy));
         $this->setUser(null);
         $this->assertSame(0, $visit($decoy));
-        $this->assertSame(3, $this->count_entries('decoy_touched'));
+        $this->assertSame(5, $this->count_entries('decoy_touched'));
         $this->assertFalse(containment::lock((int) get_admin()->id));
     }
 
@@ -243,7 +256,9 @@ final class dataloss_test extends \advanced_testcase {
         $this->assertSame(0, $this->count_entries('decoy_touched'));
         $call('core_user_get_users_by_field', ['id', ['5', "$decoy"]]);
         $this->assertSame(1, $this->count_entries('decoy_touched'));
+        $second = decoys::create('Mara', 'Olsen');
         $this->enforce('decoys');
+        $call('core_user_get_users_by_field', ['id', ["$second"]]);
         $this->expectExceptionMessage(get_string('stopped', 'local_activeguard'));
         $call('core_user_get_course_user_profiles', [[['userid' => $decoy, 'courseid' => 1]]]);
     }
@@ -297,6 +312,18 @@ final class dataloss_test extends \advanced_testcase {
         $this->assertSame(0, $last());
         local_activeguard_override_webservice_execution((object) ['name' => 'core_enrol_get_enrolled_users'], [$course->id, []]);
         $this->assertSame(5, $last());
+
+        // The Moodle App asks for a part only.
+        $parts = [['name' => 'limitfrom', 'value' => 0], ['name' => 'limitnumber', 'value' => 2]];
+        $function = (object) ['name' => 'core_enrol_get_enrolled_users'];
+        local_activeguard_override_webservice_execution($function, [$course->id, $parts]);
+        $this->assertSame(2, $last());
+        $visit('/mod/quiz/report.php', ['q' => $quiz->id, 'download' => 'csv']);
+        $this->assertSame(5, $last());
+        foreach (['format', 'dataformat'] as $name) {
+            $visit('/report/progress/index.php', ['course' => $course->id, $name => 'csv']);
+            $this->assertSame(5, $last());
+        }
 
         // The sum of all exports counts.
         $this->enforce('exports');

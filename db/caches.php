@@ -37,11 +37,14 @@ $definitions = [
         'mode' => cache_store::MODE_APPLICATION,
         'simplekeys' => true,
         'simpledata' => true,
+        // Longer than any counter lasts. Old ones would fill the cache.
+        'ttl' => 2 * HOURSECS,
     ],
     // What was recorded a short time ago, so that it is not recorded on every request.
     'once' => [
         'mode' => cache_store::MODE_APPLICATION,
         'simplekeys' => true,
         'simpledata' => true,
+        'ttl' => 31 * DAYSECS,
     ],
 ];

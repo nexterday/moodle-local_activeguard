@@ -42,7 +42,7 @@ function local_activeguard_security_checks(): array {
 function local_activeguard_override_webservice_execution($function, $params): bool {
     // The same callback runs for requests of pages, which have a session of their own.
     if (WS_SERVER) {
-        \local_activeguard\local\identity\service_guard::check();
+        \local_activeguard\local\identity\service_guard::check((int) $GLOBALS['USER']->id);
     }
     $name = (string) ($function->name ?? '');
     \local_activeguard\local\dataloss\decoys::check_service($name, $params);

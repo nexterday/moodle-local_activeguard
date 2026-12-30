@@ -44,6 +44,9 @@ class pinnedadmins extends check {
         if (!server_config::pinned_admins()) {
             return new result(result::WARNING, get_string('pinned_none', 'local_activeguard'));
         }
+        if (!pinned_admins::has_usable()) {
+            return new result(result::CRITICAL, get_string('pinned_unusable', 'local_activeguard'));
+        }
         // In the setting of this request the strangers can be missing already.
         $stored = array_map('intval', explode(',', (string) $DB->get_field('config', 'value', ['name' => 'siteadmins'])));
         $strangers = count(array_diff(array_filter($stored), pinned_admins::approved()));

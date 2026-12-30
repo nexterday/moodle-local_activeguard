@@ -285,6 +285,23 @@ final class content_test extends \advanced_testcase {
         $this->runAdhocTasks(task\scan_package::class);
         $finding = $DB->get_record(findings::TABLE, ['scanner' => 'packages'], '*', MUST_EXIST);
         $this->assertStringEndsWith('collect.example.com', $finding->place);
+
+        // Many invented addresses do not fill the list.
+        $zip->open($path);
+        $calls = array_map(static fn(int $i): string => "fetch('https://a$i.example.com/')", range(1, 50));
+        $zip->addFromString('more.js', implode("\n", $calls));
+        $zip->close();
+        $draft = file_get_unused_draft_itemid();
+        get_file_storage()->create_file_from_pathname([
+            'contextid' => \context_user::instance(get_admin()->id)->id, 'component' => 'user', 'filearea' => 'draft',
+            'itemid' => $draft, 'filepath' => '/', 'filename' => 'many.zip',
+        ], $path);
+        $this->getDataGenerator()->create_module('scorm', [
+            'course' => $course->id, 'packagefile' => $draft, 'packagefilepath' => '',
+        ]);
+        $this->runAdhocTasks(task\scan_package::class);
+        $this->assertSame(12, $DB->count_records(findings::TABLE, ['scanner' => 'packages']));
+        $this->assertSame(1, $DB->count_records(findings::TABLE, ['rule' => 'toomany']));
     }
 
     /**
@@ -373,5 +390,17 @@ final class content_test extends \advanced_testcase {
             external\report_login_change::execute('form', "h$i.example.com");
         }
         $this->assertSame(19, $DB->count_records(ledger::TABLE, ['eventtype' => 'login_page_changed']));
+    }
+
+    /**
+     * A text full of invented keys gives a few findings only.
+     */
+    public function test_many_keys(): void {
+        global $DB;
+        $keys = array_map(static fn(int $i): string => sprintf('AKIA%016d', $i), range(1, 300));
+        $course = $this->getDataGenerator()->create_course(['summary' => implode(' ', $keys)]);
+        secret_scanner::scan('course', ['id' => (int) $course->id]);
+        $this->assertSame(11, $DB->count_records(findings::TABLE, ['scanner' => 'secrets']));
+        $this->assertSame(1, $DB->count_records(findings::TABLE, ['rule' => 'toomany']));
     }
 }

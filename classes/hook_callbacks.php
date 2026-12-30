@@ -57,6 +57,7 @@ class hook_callbacks {
             [plugin_scanner::class, 'run'],
             [commands::class, 'run'],
             [identity\session_guard::class, 'run'],
+            [identity\service_guard::class, 'run'],
             [edge\rate_limits::class, 'run'],
             [dataloss\decoys::class, 'run'],
             [dataloss\export_meter::class, 'run'],
@@ -69,6 +70,7 @@ class hook_callbacks {
      * @param \core_user\hook\before_user_updated $hook
      */
     public static function before_user_updated(\core_user\hook\before_user_updated $hook): void {
+        identity\protected_accounts::check($hook->user, $hook->currentuserdata);
         identity\email_lock::check($hook->user, $hook->currentuserdata);
     }
 

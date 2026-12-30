@@ -30,6 +30,9 @@ use local_activeguard\local\severity;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class secret_scanner {
+    /** @var int The most findings of one text. */
+    private const MAX_ROW = 10;
+
     /** @var string[][] Columns with texts of people, by table. */
     public const TABLES = [
         'course' => ['summary'],
@@ -98,7 +101,13 @@ class secret_scanner {
     private static function scan_row(string $table, \stdClass $row): int {
         $count = 0;
         foreach (self::TABLES[$table] as $column) {
-            foreach (secret_patterns::find((string) $row->$column) as [$rule, $secret]) {
+            $all = secret_patterns::find((string) $row->$column);
+            if (count($all) > self::MAX_ROW) {
+                // Else a text full of invented keys would fill the list and the log.
+                $all = array_slice($all, 0, self::MAX_ROW);
+                $all[] = ['toomany', ''];
+            }
+            foreach ($all as [$rule, $secret]) {
                 findings::add('secrets', $rule, "$table/$row->id/$column", self::find_context($table, (int) $row->id), $secret);
                 $count++;
             }

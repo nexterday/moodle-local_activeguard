@@ -58,8 +58,19 @@ class policy {
      * @return int
      */
     public static function mode(string $id): int {
-        if (self::is_paused()) {
-            return self::OFF;
+        return self::is_paused() ? self::OFF : self::stored($id);
+    }
+
+    /**
+     * The mode that is set, also while the emergency switch is on.
+     *
+     * @param string $id
+     * @return int
+     */
+    public static function stored(string $id): int {
+        $fixed = server_config::fixed_mode($id);
+        if ($fixed !== null) {
+            return $fixed;
         }
         $mode = get_config('local_activeguard', 'mode_' . $id);
         return is_numeric($mode) && in_array((int) $mode, [self::OFF, self::OBSERVE, self::ENFORCE], true)
@@ -85,11 +96,12 @@ class policy {
     public static function change(array $modes): array {
         $refused = [];
         foreach (registry::all() as $id => $control) {
-            if (!isset($modes[$id]) || !in_array($modes[$id], [self::OFF, self::OBSERVE, self::ENFORCE], true)) {
+            $isvalid = in_array($modes[$id] ?? null, [self::OFF, self::OBSERVE, self::ENFORCE], true);
+            if (!$isvalid || server_config::fixed_mode($id) !== null) {
                 continue;
             }
             $mode = $modes[$id];
-            $present = self::mode($id);
+            $present = self::stored($id);
             if (!$control->canact) {
                 $mode = min($mode, self::OBSERVE);
             }
@@ -167,6 +179,6 @@ class policy {
      * @return int[] by id
      */
     public static function modes(): array {
-        return array_map(static fn(control $control): int => self::mode($control->id), registry::all());
+        return array_map(static fn(control $control): int => self::stored($control->id), registry::all());
     }
 }

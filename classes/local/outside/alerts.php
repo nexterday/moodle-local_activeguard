@@ -90,7 +90,7 @@ class alerts {
         global $SITE;
         $language = force_current_language($user->lang);
         try {
-            $url = new \moodle_url('/local/activeguard/ledger.php', ['level' => severity::CRITICAL]);
+            $url = new \moodle_url('/local/activeguard/ledger.php', ['level' => 'critical']);
             $lines = [];
             foreach ($types as $type => $number) {
                 $lines[] = formatter::name($type) . ": $number";

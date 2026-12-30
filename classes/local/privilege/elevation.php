@@ -17,9 +17,11 @@
 namespace local_activeguard\local\privilege;
 
 use local_activeguard\local\control\policy;
+use local_activeguard\local\identity\anchors;
 use local_activeguard\local\identity\privileged;
 use local_activeguard\local\identity\session_guard;
 use local_activeguard\local\ledger\keyring;
+use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\ledger\recorder;
 use local_activeguard\local\server_config;
 use local_activeguard\local\severity;
@@ -95,8 +97,9 @@ class elevation {
      * @param int $minutes
      * @param string $reason
      * @param string $ticket
+     * @param string $password asked again, because a session can be stolen or begin without one
      */
-    public static function start(int $minutes, string $reason, string $ticket): void {
+    public static function start(int $minutes, string $reason, string $ticket, string $password): void {
         global $DB;
         $userid = privileged::present_id();
         if (policy::is_paused() || !self::is_eligible($userid) || \core\session\manager::is_loggedinas()) {
@@ -104,6 +107,12 @@ class elevation {
         }
         if (!privileged::has_just_logged_in(session_guard::FRESH)) {
             throw new \moodle_exception('stop_login', 'local_activeguard');
+        }
+        if (!anchors::is_intact($userid)) {
+            throw new \moodle_exception('elevate_blocked', 'local_activeguard');
+        }
+        if (privileged::has_password() && !privileged::confirm_password($password)) {
+            throw new \moodle_exception('elevate_wrongpassword', 'local_activeguard');
         }
         if (!in_array($minutes, self::MINUTES, true) || trim($reason) === '') {
             throw new \moodle_exception('invalidformdata', 'error');
@@ -117,17 +126,19 @@ class elevation {
             'ticketref' => \core_text::substr(trim($ticket), 0, 100),
             'timestart' => $now,
             'timeexpires' => $now + $minutes * MINSECS,
-            'timeended' => 0,
+            // Not valid before it is recorded.
+            'timeended' => $now,
         ];
         $row->signature = self::sign($row);
         $row->id = $DB->insert_record(self::TABLE, $row);
-        recorder::write(
+        ledger::append(
             'elevation_started',
             severity::WARNING,
             ['minutes' => $minutes, 'number' => (int) $row->id],
             $userid,
             $userid
         );
+        $DB->set_field(self::TABLE, 'timeended', 0, ['id' => $row->id]);
     }
 
     /**
@@ -157,14 +168,21 @@ class elevation {
      * The page for administrators saves the list of the present request, so the person with the running time would be in it.
      *
      * @param string $list the list as it was saved
+     * @param string $before the list before the change
      */
-    public static function admins_changed(string $list): void {
+    public static function admins_changed(string $list, string $before): void {
         $userid = privileged::present_id();
         $ids = array_map('intval', explode(',', $list));
         if (!in_array($userid, $ids, true) || !self::is_eligible($userid) || !self::present($userid)) {
             return;
         }
-        set_config('siteadmins', implode(',', array_diff($ids, [$userid])));
+        $others = array_diff(array_filter($ids), [$userid]);
+        if (!$others) {
+            // Nobody would be left when the time is over.
+            $others = array_diff(array_filter(array_map('intval', explode(',', $before))), [$userid]);
+            recorder::write('setting_restored', severity::CRITICAL, ['name' => 'siteadmins'], $userid);
+        }
+        set_config('siteadmins', implode(',', $others));
         self::run();
     }
 

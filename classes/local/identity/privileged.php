@@ -31,6 +31,12 @@ class privileged {
     /** @var string[] Rights that make a role privileged when it is given for the whole site. */
     private const RIGHTS = ['moodle/site:config', 'moodle/role:assign'];
 
+    /** @var string[] Sign-in methods where Moodle can check a password. With the others, only a new login is possible. */
+    private const WITH_PASSWORD = ['manual', 'email', 'ldap', 'db'];
+
+    /** @var string Page of the Moodle App that opens a session in the browser without a password. */
+    private const AUTOLOGIN_PAGE = '/admin/tool/mobile/autologin.php';
+
     /** @var int Seconds after which a session asks again. */
     private const REMEMBER = 300;
 
@@ -103,8 +109,38 @@ class privileged {
      * @return bool
      */
     public static function has_just_logged_in(int $seconds): bool {
-        global $USER;
-        return !\core\session\manager::is_loggedinas()
+        global $SESSION, $USER;
+        return !\core\session\manager::is_loggedinas() && empty($SESSION->local_activeguard_autologin)
             && ($USER->currentlogin ?? 0) >= \core\di::get(\core\clock::class)->time() - $seconds;
+    }
+
+    /**
+     * Notes how this session has begun.
+     */
+    public static function logged_in(): void {
+        global $SCRIPT, $SESSION;
+        $SESSION->local_activeguard_autologin = ($SCRIPT ?? '') === self::AUTOLOGIN_PAGE;
+    }
+
+    /**
+     * Whether the person of this session has a password that Moodle can check.
+     *
+     * @return bool
+     */
+    public static function has_password(): bool {
+        global $USER;
+        return in_array($USER->auth ?? '', self::WITH_PASSWORD, true);
+    }
+
+    /**
+     * Checks the password of the person of this session. Wrong ones count like those on the login page.
+     *
+     * @param string $password
+     * @return bool
+     */
+    public static function confirm_password(string $password): bool {
+        global $USER;
+        $user = $password === '' ? false : authenticate_user_login($USER->username, $password);
+        return $user && (int) $user->id === (int) $USER->id;
     }
 }

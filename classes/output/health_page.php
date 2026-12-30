@@ -97,7 +97,7 @@ class health_page implements \renderable, \templatable {
     private function site_tiles(): array {
         $site = dashboard::site()->data;
         $isadmin = has_capability('moodle/site:config', \context_system::instance());
-        $enforced = count(array_filter(policy::modes(), static fn(int $mode): bool => $mode === policy::ENFORCE));
+        $enforced = policy::is_paused() ? 0 : count(array_keys(policy::modes(), policy::ENFORCE, true));
         $profile = get_string('profile_' . policy::profile(), 'local_activeguard');
         $controls = [
             'name' => get_string('tile_controls', 'local_activeguard'),

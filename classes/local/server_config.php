@@ -62,6 +62,18 @@ class server_config {
     }
 
     /**
+     * Mode of a control that the file fixes, so that nobody can change it in the database.
+     *
+     * @param string $id
+     * @return int|null
+     */
+    public static function fixed_mode(string $id): ?int {
+        $modes = self::read('modes');
+        $mode = is_array($modes) ? $modes[$id] ?? null : null;
+        return in_array($mode, [0, 1, 2], true) ? $mode : null;
+    }
+
+    /**
      * Ids of the administrators that the file names.
      *
      * @return int[]

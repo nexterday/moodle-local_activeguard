@@ -133,9 +133,17 @@ final class server_test extends \advanced_testcase {
         }
         self::create_package("$folder/plugin.zip", 'echo 1;');
         plugin_scanner::run();
+        // What is too large to be looked at is not called harmless.
+        self::create_package("$folder/plugin.zip", str_repeat("// Text.\n", 700000));
+        try {
+            plugin_scanner::run();
+            $this->fail('Not refused');
+        } catch (\moodle_exception $e) {
+            $this->assertStringContainsString('too large', $e->debuginfo);
+        }
         $_GET['installzipstorage'] = '../../secret';
         plugin_scanner::run();
-        $this->assertSame(2, $DB->count_records(ledger::TABLE, ['eventtype' => 'plugin_refused']));
+        $this->assertSame(3, $DB->count_records(ledger::TABLE, ['eventtype' => 'plugin_refused']));
     }
 
     /**

@@ -19,6 +19,7 @@ namespace local_activeguard;
 use core\check\result;
 use local_activeguard\local\health;
 use local_activeguard\local\ledger\filter;
+use local_activeguard\local\ledger\last_check;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\severity;
 
@@ -93,7 +94,7 @@ final class health_test extends \advanced_testcase {
     public function test_ledger_check(): void {
         $this->assertSame(result::INFO, $this->check_status('ledger'));
         $last = ['time' => time(), 'ok' => true, 'count' => 0, 'seq' => 0];
-        $set = static fn(array $change) => set_config('lastcheck', json_encode($change + $last), 'local_activeguard');
+        $set = static fn(array $change) => last_check::store($change + $last);
         $set([]);
         $this->assertSame(result::OK, $this->check_status('ledger'));
         $set(['time' => time() - 3 * DAYSECS]);
@@ -101,6 +102,11 @@ final class health_test extends \advanced_testcase {
         $set(['ok' => false]);
         $this->assertSame(result::CRITICAL, $this->check_status('ledger'));
         $set(['seq' => 9]);
+        $this->assertSame(result::CRITICAL, $this->check_status('ledger'));
+        // Whoever cuts off the log would like to change this result too.
+        $set([]);
+        $stored = get_config('local_activeguard', 'lastcheck');
+        set_config('lastcheck', str_replace('time', 'tine', $stored), 'local_activeguard');
         $this->assertSame(result::CRITICAL, $this->check_status('ledger'));
         set_config('recording', 0, 'local_activeguard');
         $this->assertSame(result::WARNING, $this->check_status('ledger'));

@@ -18,6 +18,7 @@ namespace local_activeguard\check;
 
 use core\check\check;
 use core\check\result;
+use local_activeguard\local\ledger\last_check;
 use local_activeguard\local\ledger\ledger as log;
 
 /**
@@ -48,7 +49,10 @@ class ledger extends check {
         if (!get_config('local_activeguard', 'recording')) {
             return new result(result::WARNING, get_string('ledger_off', 'local_activeguard'));
         }
-        $last = json_decode((string) get_config('local_activeguard', 'lastcheck'));
+        if (last_check::is_suspicious()) {
+            return new result(result::CRITICAL, get_string('ledger_unsigned', 'local_activeguard'));
+        }
+        $last = last_check::read();
         if (!$last) {
             return new result(result::INFO, get_string('ledger_new', 'local_activeguard'));
         }

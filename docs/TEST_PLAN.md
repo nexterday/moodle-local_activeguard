@@ -100,17 +100,17 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 
 - [ ] TP-91 `helper` finds "Administrator for a time" in the user menu, `teacher` does not, and gets an error at the address of the page.
 - [ ] TP-92 More than five minutes after the login, the page asks `helper` for a new login instead of showing the form.
-- [ ] TP-93 Log in again, enter the reason "Restore the course Chemistry 1" and 15 minutes. The site administration is there. In a second browser `helper` has no additional rights.
+- [ ] TP-93 Log in again, enter the reason "Restore the course Chemistry 1", 15 minutes and the password. With a wrong password the form stays. With the right one the site administration is there. In a second browser `helper` has no additional rights.
 - [ ] TP-94 During that time, add another person on the page *Site administrators*. Afterwards the list holds the new person, but not `helper`.
 - [ ] TP-95 Wait until the time is over, or press "End it now". The next page has no site administration.
 - [ ] TP-96 Give `manager` the role Manager for the whole site, set `lastaccess`, `timecreated` and the time of the role 100 days back, and run the task *Look for roles that nobody uses*. With "Observe" the log names the role, with "Enforce" it is gone.
 
 ## Limits, decoys and exports
 
-- [ ] TP-97 Enforce "Too many requests". Send the form for a forgotten password 31 times within ten minutes from one address. The last answer is 429 with `Retry-After`. From another network the form works.
+- [ ] TP-97 Enforce "Too many requests". Send the form for a forgotten password 61 times within ten minutes from one address. The last answer is 429 with `Retry-After`. From another address the form works.
 - [ ] TP-98 Create the decoys "Livia Brandt" and "Noah Steiner". Both are in the list of users, cannot log in, and are in no course.
 - [ ] TP-99 With "Decoys" on "Observe", open `/user/profile.php?id=<number of the decoy>` as `teacher`. Moodle refuses the page or shows it, and the log has a critical entry either way.
-- [ ] TP-100 The same with "Enforce" and the test user `student`: the account is suspended, its sessions and tokens are gone. The administrator activates it again in the list of users.
+- [ ] TP-100 The same with "Enforce" and the test user `student`: opening one decoy is only recorded. After the second one within an hour the account is suspended, its sessions and tokens are gone. The administrator activates it again in the list of users.
 - [ ] TP-101 The administrator opens the decoy with "Enforce". Nothing happens except for a warning in the log.
 - [ ] TP-102 Set "People in exports" to 500 and enforce "Large exports". Export the grades of a course with 300 people twice. The second export is refused with the number of minutes, and works again after 15 minutes.
 - [ ] TP-103 The same with a person who has a role chosen in "Roles without a limit": both exports work.
@@ -174,6 +174,24 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-24 Put a key into `config.php` and change a setting. Older and new entries are correct. Remove the line: the new ones cannot be checked.
 - [ ] TP-25 After TP-20, run the nightly task. It deletes nothing, and the dashboard shows "Act now".
 - [ ] TP-26 Run the nightly task, delete the last two entries, and run it twice more. The dashboard shows "Act now" each time.
+
+## Taking over an account
+
+`helper` is named in `$CFG->local_activeguard_elevatable`, `manager` has the role Manager for the whole site.
+
+- [ ] TP-142 `manager` changes the email address, then the user name of `helper` in *Edit user*. Both are refused, and the log has a critical entry. Changing the city works.
+- [ ] TP-143 `manager` sets a new password for `helper` and logs in with it. The page "Administrator for a time" offers no form and says that an administrator has to check the account. After `admin` has saved the account it works again.
+- [ ] TP-144 During a time as administrator, `helper` removes all others on the page *Site administrators*. Afterwards the list is as before.
+- [ ] TP-145 Open a page of the site from the Moodle App in the browser, then "Administrator for a time": a new login is needed.
+- [ ] TP-146 Write a bcrypt hash of a known password into the account of `manager` with SQL and log in with it. The log has "Account changed past Moodle", also if the hourly task has not run in between.
+- [ ] TP-147 Put `<img src="/user/profile.php?id=<number of a decoy>">` into a forum post. People who read the post are not recorded.
+- [ ] TP-148 Set `$CFG->local_activeguard_modes = ['admins' => 2];` and change `mode_admins` to 0 in the database. The control still acts, and its choice on the page is locked.
+- [ ] TP-149 Name only a deleted account in `$CFG->local_activeguard_pinned_admins`. Administrators keep their rights, and the check "Approved administrators" is critical.
+- [ ] TP-150 Switch "Emergency switch" on, choose another profile, switch it off. The chosen profile counts.
+- [ ] TP-151 Switch recording off. The last entry of the log says so, and it is critical.
+- [ ] TP-152 With "Accounts" on "Enforce" and self registration by email, save *Manage authentication* without a change. Self registration is still set after the control is back on "Observe".
+- [ ] TP-153 Delete a course with sealed grades. The log says that the seals were removed, and there is no critical entry.
+- [ ] TP-154 Change the setting `lastcheck` of the plugin with SQL. The check of the log is critical, and the next nightly task records it.
 
 ## Rights and privacy
 

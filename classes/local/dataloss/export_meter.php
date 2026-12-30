@@ -75,6 +75,11 @@ class export_meter {
         // The second parameter of the grade report is a single person.
         $single = $function === 'gradereport_user_get_grade_items' && !empty($params[1]);
         $people = $single ? 0 : self::count_course((int) ($params[0] ?? 0));
+        if ($function === 'core_enrol_get_enrolled_users') {
+            // The Moodle App asks for the participants in small parts.
+            $size = (int) (array_column((array) ($params[1] ?? []), 'value', 'name')['limitnumber'] ?? 0);
+            $people = $size > 0 ? min($people, $size) : $people;
+        }
         if ($people) {
             self::add($people, (int) $USER->id);
         }
@@ -137,9 +142,9 @@ class export_meter {
         return match ($script) {
             '/admin/user/user_bulk_download.php' => $isdownload('dataformat') ? count($SESSION->bulk_users ?? []) : 0,
             '/user/action_redir.php' => self::count_participants(),
-            '/report/completion/index.php', '/report/progress/index.php' => $isdownload('format')
+            '/report/completion/index.php', '/report/progress/index.php' => $isdownload('format') || $isdownload('dataformat')
                 ? self::count_course(optional_param('course', 0, PARAM_INT)) : 0,
-            '/mod/quiz/report.php' => $isdownload('download') ? self::count_module(optional_param('id', 0, PARAM_INT)) : 0,
+            '/mod/quiz/report.php' => $isdownload('download') ? self::count_quiz() : 0,
             '/mod/assign/view.php' => optional_param('action', '', PARAM_ALPHA) === 'downloadall'
                 ? self::count_module(optional_param('id', 0, PARAM_INT)) : 0,
             '/reportbuilder/view.php', '/report/log/index.php' => $isdownload('download') ? self::UNKNOWN : 0,
@@ -159,6 +164,18 @@ class export_meter {
         }
         return count(preg_grep('/^user\d+$/', array_keys($_POST)))
             ?: count(optional_param_array('userid', [], PARAM_INT));
+    }
+
+    /**
+     * People in the course of a quiz. Its report can be opened with the number of the quiz or of the activity.
+     *
+     * @return int
+     */
+    private static function count_quiz(): int {
+        global $DB;
+        $quizid = optional_param('q', 0, PARAM_INT);
+        return $quizid ? self::count_course((int) $DB->get_field('quiz', 'course', ['id' => $quizid]))
+            : self::count_module(optional_param('id', 0, PARAM_INT));
     }
 
     /**

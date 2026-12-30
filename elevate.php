@@ -25,6 +25,7 @@
 
 use local_activeguard\form\elevate_form;
 use local_activeguard\local\control\policy;
+use local_activeguard\local\identity\anchors;
 use local_activeguard\local\identity\privileged;
 use local_activeguard\local\identity\session_guard;
 use local_activeguard\local\privilege\elevation;
@@ -59,12 +60,14 @@ $notice = null;
 if ($iseligible && !$present) {
     if (policy::is_paused()) {
         $notice = 'bypass_on';
+    } else if (!anchors::is_intact($userid)) {
+        $notice = 'elevate_blocked';
     } else if (!privileged::has_just_logged_in(session_guard::FRESH)) {
         $notice = 'stop_login';
     } else {
         $form = new elevate_form($url->out(false));
         if ($data = $form->get_data()) {
-            elevation::start((int) $data->minutes, $data->reason, $data->ticket);
+            elevation::start((int) $data->minutes, $data->reason, $data->ticket, $data->password ?? '');
             redirect($url, get_string('elevate_started', 'local_activeguard'));
         }
     }
@@ -72,7 +75,7 @@ if ($iseligible && !$present) {
 
 $page = new \local_activeguard\output\elevate_page($seesall ? null : $userid, $present, optional_param('page', 0, PARAM_INT));
 echo $OUTPUT->header();
-echo html_writer::tag('p', get_string('elevate_intro', 'local_activeguard'));
+echo html_writer::tag('p', get_string($iseligible ? 'elevate_intro' : 'elevate_introreader', 'local_activeguard'));
 if ($notice) {
     echo $OUTPUT->notification(get_string($notice, 'local_activeguard'), 'warning', false);
 }

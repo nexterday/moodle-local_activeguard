@@ -77,7 +77,8 @@ final class control_test extends \advanced_testcase {
         policy::apply('strict');
         $this->assertContains(policy::ENFORCE, policy::modes());
         $CFG->config_php_settings['local_activeguard_bypass'] = '1';
-        $this->assertSame([policy::OFF], array_values(array_unique(policy::modes())));
+        $modes = array_map([policy::class, 'mode'], array_keys(policy::modes()));
+        $this->assertSame([policy::OFF], array_values(array_unique($modes)));
     }
 
     /**
@@ -141,5 +142,33 @@ final class control_test extends \advanced_testcase {
             $this->assertStringContainsString('name="mode[' . $id . ']"', $html);
         }
         $this->assertDebuggingNotCalled();
+    }
+
+    /**
+     * A mode in config.php counts, whatever stands in the database.
+     */
+    public function test_fixed(): void {
+        global $CFG;
+        $CFG->config_php_settings['local_activeguard_modes'] = ['headers' => 2, 'network' => 7];
+        set_config('mode_headers', 0, 'local_activeguard');
+        $this->assertTrue(policy::enforces('headers'));
+        policy::change(['headers' => policy::OFF]);
+        $this->assertTrue(policy::enforces('headers'));
+        $this->assertSame(policy::OBSERVE, policy::mode('network'));
+    }
+
+    /**
+     * Choosing a profile while the emergency switch is on changes what is stored, and counts later.
+     */
+    public function test_change_while_paused(): void {
+        global $CFG;
+        policy::change(['headers' => policy::ENFORCE]);
+        $CFG->config_php_settings['local_activeguard_bypass'] = true;
+        policy::change(['headers' => policy::OFF]);
+        $this->assertSame(policy::OFF, policy::stored('headers'));
+        policy::change(['headers' => policy::ENFORCE]);
+        $this->assertSame(policy::OFF, policy::mode('headers'));
+        $CFG->config_php_settings['local_activeguard_bypass'] = false;
+        $this->assertTrue(policy::enforces('headers'));
     }
 }

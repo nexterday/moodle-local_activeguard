@@ -51,6 +51,7 @@ final class edge_test extends \advanced_testcase {
 
     protected function tearDown(): void {
         unset($_SERVER['HTTP_X_ORIGIN_VERIFY']);
+        $GLOBALS['SCRIPT'] = null;
         parent::tearDown();
     }
 
@@ -156,6 +157,12 @@ final class edge_test extends \advanced_testcase {
         runtime_settings::run();
         $this->assertSame('', $CFG->registerauth);
         $this->assertSame('email', get_config('core', 'registerauth'));
+
+        // A page that saves settings has to show the stored value, else it would be lost.
+        $CFG->registerauth = 'email';
+        $GLOBALS['SCRIPT'] = '/admin/settings.php';
+        runtime_settings::run();
+        $this->assertSame('email', $CFG->registerauth);
     }
 
     /**

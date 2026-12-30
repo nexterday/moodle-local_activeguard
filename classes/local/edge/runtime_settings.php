@@ -35,11 +35,19 @@ class runtime_settings {
         'localhost',
     ];
 
+    /** @var string[] Pages that show and save the stored values. With others in them, saving would make those last. */
+    private const SETTINGS_PAGES = [
+        '/admin/settings.php', '/admin/search.php', '/admin/auth.php', '/admin/upgradesettings.php', '/admin/category.php',
+    ];
+
     /**
      * Sets the values for this request.
      */
     public static function run(): void {
-        global $CFG;
+        global $CFG, $SCRIPT;
+        if (in_array($SCRIPT ?? '', self::SETTINGS_PAGES, true)) {
+            return;
+        }
         if (policy::enforces('settings')) {
             foreach (self::locked() as $name => $value) {
                 $CFG->$name = $value;

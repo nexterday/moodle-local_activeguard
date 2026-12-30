@@ -307,4 +307,12 @@ final class outside_test extends \advanced_testcase {
         $this->assertStringNotContainsString('Annabella', $html);
         $this->assertStringNotContainsString('[[', $html);
     }
+
+    /**
+     * Names of files and tools stay here.
+     */
+    public function test_names_stay(): void {
+        recorder::write('finding', severity::WARNING, ['rule' => 'package', 'place' => 'scorm/5/Ann Lee.zip: example.com']);
+        $this->assertSame(['rule' => 'package'], formatter::fields(self::last())['details']);
+    }
 }

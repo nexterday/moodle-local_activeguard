@@ -18,6 +18,7 @@ namespace local_activeguard\local\dataloss;
 
 use local_activeguard\local\accounts;
 use local_activeguard\local\control\policy;
+use local_activeguard\local\edge\counter;
 use local_activeguard\local\identity\containment;
 use local_activeguard\local\identity\privileged;
 use local_activeguard\local\ledger\recorder;
@@ -34,6 +35,9 @@ use local_activeguard\local\severity;
 class decoys {
     /** @var string Table of the decoys. */
     public const TABLE = 'local_activeguard_canaries';
+
+    /** @var int Different decoys within an hour after which the account is locked. */
+    public const ENOUGH = 2;
 
     /** @var string[] Pages about one person, with the name of the parameter. */
     private const PAGES = [
@@ -125,6 +129,11 @@ class decoys {
         if (!$decoys || !isset(self::PAGES[$SCRIPT ?? ''])) {
             return;
         }
+        // A picture or a frame with this address in the text of somebody else is no visit. Scripts do not send the header.
+        $kind = $_SERVER['HTTP_SEC_FETCH_DEST'] ?? '';
+        if ($kind !== '' && !in_array($kind, ['document', 'empty'], true)) {
+            return;
+        }
         self::check([optional_param(self::PAGES[$SCRIPT], 0, PARAM_INT)]);
     }
 
@@ -165,7 +174,7 @@ class decoys {
         $isadmin = $actor && is_siteadmin($actor);
         $decoy = (int) reset($touched);
         $new = recorder::write_once(
-            "$actor/$decoy/" . ($actor ? '' : getremoteaddr('')),
+            "$mode/$actor/$decoy/" . ($actor ? '' : getremoteaddr('')),
             HOURSECS,
             'decoy_touched',
             $actor && !$isadmin ? severity::CRITICAL : severity::WARNING,
@@ -180,7 +189,22 @@ class decoys {
                 [\core\di::get(\core\clock::class)->time(), ...$params]
             );
         }
-        if ($mode === policy::ENFORCE && $actor && !$isadmin) {
+        if ($actor && !$isadmin) {
+            self::react($actor, $mode, $new ? count($touched) : 0);
+        }
+    }
+
+    /**
+     * Locks the account of a person who has touched several decoys.
+     *
+     * @param int $actor
+     * @param int $mode
+     * @param int $count how many were touched for the first time now
+     */
+    private static function react(int $actor, int $mode, int $count): void {
+        // One visit can be the link of a joker. Whoever goes through all accounts meets more of them.
+        [$different] = counter::add("decoys/$mode/$actor", HOURSECS, $count);
+        if ($mode === policy::ENFORCE && $different >= self::ENOUGH) {
             containment::lock($actor);
             \local_activeguard\local\edge\stop::request(get_string('stop_account', 'local_activeguard'));
         }

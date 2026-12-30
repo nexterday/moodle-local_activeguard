@@ -79,13 +79,20 @@ class plugin_scanner {
         $all = 0;
         for ($i = 0; $i < $archive->numFiles && $all < self::MAX_ALL; $i++) {
             $entry = $archive->statIndex($i);
-            if (!$entry || $entry['size'] > code_patterns::MAX_FILE || !code_patterns::is_relevant($entry['name'])) {
+            if (!$entry || !code_patterns::is_relevant($entry['name'])) {
+                continue;
+            }
+            if ($entry['size'] > code_patterns::MAX_FILE) {
+                $found[] = [$entry['name'], 'largefile'];
                 continue;
             }
             $all += $entry['size'];
             foreach (code_patterns::find($entry['name'], (string) $archive->getFromIndex($i)) as $rule) {
                 $found[] = [$entry['name'], $rule];
             }
+        }
+        if ($i < $archive->numFiles) {
+            $found[] = [basename($path), 'largefile'];
         }
         $archive->close();
         return $found;
