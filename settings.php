@@ -40,6 +40,12 @@ $ADMIN->add($parent, new admin_externalpage(
     'moodle/site:config'
 ));
 $ADMIN->add($parent, new admin_externalpage(
+    'local_activeguard_findings',
+    new lang_string('findingspage', 'local_activeguard'),
+    new moodle_url('/local/activeguard/findings.php'),
+    'moodle/site:config'
+));
+$ADMIN->add($parent, new admin_externalpage(
     'local_activeguard_decoys',
     new lang_string('decoyspage', 'local_activeguard'),
     new moodle_url('/local/activeguard/decoys.php'),

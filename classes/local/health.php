@@ -59,6 +59,8 @@ class health {
             new checks\dormant(),
             new checks\categorymanagers(),
             new checks\decoycheck(),
+            new checks\openfindings(),
+            new checks\scripts(),
             new checks\mfa(),
             new checks\bruteforce(),
             new checks\privatenetwork(),

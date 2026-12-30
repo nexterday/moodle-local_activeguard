@@ -16,6 +16,7 @@
 
 namespace local_activeguard;
 
+use local_activeguard\local\content\login_page;
 use local_activeguard\local\control\policy;
 use local_activeguard\local\dataloss;
 use local_activeguard\local\edge;
@@ -49,6 +50,7 @@ class hook_callbacks {
             [elevation::class, 'run'],
             [edge\runtime_settings::class, 'run'],
             [edge\response_headers::class, 'run'],
+            [login_page::class, 'run'],
             [identity\session_guard::class, 'run'],
             [edge\rate_limits::class, 'run'],
             [dataloss\decoys::class, 'run'],
@@ -87,6 +89,16 @@ class hook_callbacks {
             'title' => $title,
             'titleidentifier' => 'elevatepage,local_activeguard',
         ]);
+    }
+
+    /**
+     * Runs before a page is sent.
+     *
+     * @param \core\hook\output\before_http_headers $hook
+     */
+    public static function before_http_headers(\core\hook\output\before_http_headers $hook): void {
+        global $PAGE;
+        login_page::watch($PAGE);
     }
 
     /**

@@ -115,6 +115,20 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-102 Set "People in exports" to 500 and enforce "Large exports". Export the grades of a course with 300 people twice. The second export is refused with the number of minutes, and works again after 15 minutes.
 - [ ] TP-103 The same with a person who has a role chosen in "Roles without a limit": both exports work.
 
+## Login page, courses and packages
+
+- [ ] TP-104 Put `<script src="https://cdn.example.net/a.js"></script>` into "Within HEAD" (Appearance > Additional HTML) and enforce "Login page". The dashboard warns about `cdn.example.net`. The source of the login page does not have the script, the source of the start page has it. With an `integrity` attribute it is on both.
+- [ ] TP-105 On the login page run `document.getElementById('login').action = 'https://collect.example.com/'` in the console, then log in. A window says that the password was not sent, and the network tab shows no request to that server. The log has the entry.
+- [ ] TP-106 The same on "Observe": the browser sends the form, and the log has the entry.
+- [ ] TP-107 Restore a backup with a course manager as a teacher who may restore courses. After it nobody is manager of the new course.
+- [ ] TP-108 The same as administrator: the manager stays.
+- [ ] TP-109 Write `password: Zx9Kq2Lm7Rt4Wv8Np3Bc6Hd1` into a page, a post, a book chapter and a question. Four findings, none shows the password.
+- [ ] TP-110 "Remove from the text" shows the place and `Zx9K…d1`. After it the page has "removed: key or password", and the rest of the text is unchanged, also for a student who had the page open before.
+- [ ] TP-111 Write "Your password: choose at least eight characters" into a page. No finding.
+- [ ] TP-112 Upload a SCORM package whose code has `fetch('https://collect.example.com/')`. After cron there is a finding with the name of the server. An ordinary package of Articulate or iSpring gives none, or only servers of the maker.
+- [ ] TP-113 Set an external tool to "Always" for the email address. The next morning, or after `scan_tools`, there is a finding. Set it to "Never": it moves to "No longer there".
+- [ ] TP-114 Run `cli/scan_content.php --packages` on a site with 5,000 pages and 20 packages. It ends without an error, and a second run gives no new findings.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

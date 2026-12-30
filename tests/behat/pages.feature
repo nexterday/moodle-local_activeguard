@@ -63,11 +63,51 @@ Feature: Health check and security log
     Then I should see "Changes saved"
     And I should see "Single controls were changed"
     When I press "Choose: Emergency lockdown"
-    Then I should see "these controls cannot act yet: Only through the proxy, Approved administrators only"
+    Then I should see "these controls cannot act yet: Only through the proxy, Approved administrators only, Only from known networks, Decoys"
     And the field "Close the entrance" matches value "Enforce"
     When I press "End the lockdown"
     Then the field "Internal network" matches value "Off"
     And the field "Close the entrance" matches value "Observe"
+
+  Scenario: An administrator removes a key from a text and accepts another one
+    Given the following "courses" exist:
+      | fullname  | shortname |
+      | Chemistry | C1        |
+    And the following "activities" exist:
+      | activity | course | name         | content                                   |
+      | page     | C1     | Instructions | Login, password: Zx9Kq2Lm7Rt4Wv8Np3Bc6Hd1 |
+      | page     | C1     | Example      | Sample, token = Qw8Er5Ty2Ui9Op3As6Df1Gh4Z |
+    And I log in as "admin"
+    When I navigate to "Security > Active Guard: findings" in site administration
+    Then I should see "Findings: 2"
+    And I should not see "Zx9Kq2Lm7Rt4Wv8Np3Bc6Hd1"
+    When I press "It may stay"
+    Then I should see "Findings: 1"
+    When I press "Remove from the text"
+    Then I should see "Zx9K…d1"
+    When I press "Remove from the text"
+    Then I should see "Findings: 0"
+    When I set the field "State" to "Accepted"
+    And I press "Show findings"
+    Then I should see "Possible password or key"
+    And I should see "Example"
+
+  @javascript
+  Scenario: A changed login page does not send the password to another server
+    Given the following config values are set as admin:
+      | mode_loginpage | 2 | local_activeguard |
+    And I visit "/login/index.php"
+    And foreign code adds a script of "code.example.com" to the page
+    And foreign code sends the login form to "collect.example.com"
+    When I set the field "Username" to "sara"
+    And I set the field "Password" to "sara"
+    And I press "Log in"
+    Then I should see "It was not sent"
+    When I log in as "admin"
+    And I visit "/local/activeguard/ledger.php?level=all"
+    And I click on "2 times" "text"
+    Then I should see "code.example.com"
+    And I should see "collect.example.com"
 
   @javascript @accessibility
   Scenario: Both pages can be read by everybody
@@ -83,3 +123,5 @@ Feature: Health check and security log
     When I visit "/local/activeguard/controls.php"
     And I click on "Edge of the site and its settings" "text"
     Then the ".local-activeguard-controls" "css_element" should meet accessibility standards
+    When I visit "/local/activeguard/findings.php"
+    Then the ".local-activeguard-findings" "css_element" should meet accessibility standards

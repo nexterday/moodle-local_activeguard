@@ -90,6 +90,9 @@ class policy {
             }
             $mode = $modes[$id];
             $present = self::mode($id);
+            if (!$control->canact) {
+                $mode = min($mode, self::OBSERVE);
+            }
             if ($mode === self::ENFORCE && $present !== self::ENFORCE && $control->obstacle() !== null) {
                 $refused[] = $id;
                 $mode = min($present, self::OBSERVE);

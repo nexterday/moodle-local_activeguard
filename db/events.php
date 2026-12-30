@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $observers = [];
-foreach (
-    [
+$callbacks = [
+    '\local_activeguard\observer' => [
         '\core\event\config_log_created' => 'config_changed',
         '\core\event\role_assigned' => 'role_assigned',
         '\core\event\role_unassigned' => 'role_unassigned',
@@ -37,12 +37,34 @@ foreach (
         '\core\event\user_updated' => 'account_changed',
         '\core\event\user_password_updated' => 'account_changed',
         '\core\event\user_deleted' => 'account_changed',
-    ] as $event => $method
-) {
-    $observers[] = [
-        'eventname' => $event,
-        'callback' => '\local_activeguard\observer::' . $method,
-        // After the commit, so that nothing is recorded that was rolled back.
-        'internal' => false,
-    ];
+    ],
+    '\local_activeguard\content_observer' => [
+        '\core\event\course_module_created' => 'module_saved',
+        '\core\event\course_module_updated' => 'module_saved',
+        '\core\event\course_created' => 'text_saved',
+        '\core\event\course_updated' => 'text_saved',
+        '\core\event\course_section_updated' => 'text_saved',
+        '\core\event\question_created' => 'text_saved',
+        '\core\event\question_updated' => 'text_saved',
+        '\mod_book\event\chapter_created' => 'text_saved',
+        '\mod_book\event\chapter_updated' => 'text_saved',
+        '\mod_forum\event\discussion_created' => 'text_saved',
+        '\mod_forum\event\post_created' => 'text_saved',
+        '\mod_forum\event\post_updated' => 'text_saved',
+        '\mod_glossary\event\entry_created' => 'text_saved',
+        '\mod_glossary\event\entry_updated' => 'text_saved',
+        '\mod_lesson\event\page_created' => 'text_saved',
+        '\mod_lesson\event\page_updated' => 'text_saved',
+        '\core\event\course_restored' => 'course_restored',
+    ],
+];
+foreach ($callbacks as $class => $events) {
+    foreach ($events as $event => $method) {
+        $observers[] = [
+            'eventname' => $event,
+            'callback' => $class . '::' . $method,
+            // After the commit, so that nothing is recorded that was rolled back.
+            'internal' => false,
+        ];
+    }
 }

@@ -116,6 +116,7 @@ class health_page implements \renderable, \templatable {
             ['admins', '/admin/roles/admins.php'],
             ['elevated', '/local/activeguard/elevate.php'],
             ['tokens', '/admin/webservice/tokens.php'],
+            ['findings', '/local/activeguard/findings.php'],
         ]));
     }
 

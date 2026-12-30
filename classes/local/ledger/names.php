@@ -103,6 +103,8 @@ class names {
             'roleid' => ['role', fn(mixed $value): string => (string) ($this->roles[(int) $value] ?? $value)],
             'seqs' => ['count', static fn(mixed $value): string => (string) count((array) $value)],
             'mode' => ['mode', static fn(mixed $value): string => self::word('mode', $value)],
+            'rule' => ['rulename', static fn(mixed $value): string => self::word('rule', $value)],
+            'change' => ['changename', static fn(mixed $value): string => self::word('change', $value)],
             'profile' => ['profile', static fn(mixed $value): string => self::word('profile', $value)],
         ];
         foreach (array_intersect_key($words, $data) as $name => [$place, $translate]) {

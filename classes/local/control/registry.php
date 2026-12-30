@@ -42,7 +42,7 @@ class registry {
     public static function all(): array {
         if (self::$controls === null) {
             self::$controls = [];
-            foreach (array_merge(self::edge(), self::identity(), self::data()) as $control) {
+            foreach (array_merge(self::edge(), self::identity(), self::content(), self::data()) as $control) {
                 self::$controls[$control->id] = $control;
             }
         }
@@ -93,6 +93,21 @@ class registry {
             new control('roles', 'identity', [$observe, $enforce, $enforce]),
             new control('services', 'identity', [$observe, $enforce, $enforce]),
             new control('dormant', 'identity', [$observe, $enforce, $enforce]),
+        ];
+    }
+
+    /**
+     * Controls for the login page, courses and packages.
+     *
+     * @return control[]
+     */
+    private static function content(): array {
+        [$observe, $enforce] = [policy::OBSERVE, policy::ENFORCE];
+        return [
+            new control('loginpage', 'content', [$enforce, $enforce, $enforce]),
+            new control('restore', 'content', [$enforce, $enforce, $enforce]),
+            new control('packages', 'content', [$observe, $observe, $observe], null, false),
+            new control('secrets', 'content', [$observe, $observe, $observe], null, false),
         ];
     }
 

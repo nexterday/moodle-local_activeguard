@@ -32,6 +32,7 @@ class control {
      * @param string $area
      * @param int[] $profiles mode in the profiles balanced, strict and lockdown
      * @param \Closure|null $obstacle returns why the control cannot stop anything now, or null
+     * @param bool $canact whether it can act at all
      */
     public function __construct(
         /** @var string Short name. */
@@ -41,7 +42,9 @@ class control {
         /** @var int[] Mode in each profile. */
         private readonly array $profiles,
         /** @var \Closure|null Returns why the control cannot stop anything now. */
-        private readonly ?\Closure $obstacle = null
+        private readonly ?\Closure $obstacle = null,
+        /** @var bool Whether it can act at all. Scanners only report. */
+        public readonly bool $canact = true
     ) {
     }
 

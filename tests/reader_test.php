@@ -255,14 +255,14 @@ final class reader_test extends \advanced_testcase {
         $output = $PAGE->get_renderer('core');
         $this->entry(1);
         $data = (new \local_activeguard\output\health_page())->export_for_template($output);
-        $this->assertCount(6, $data['tiles']);
+        $this->assertCount(7, $data['tiles']);
         $this->assertNotNull($data['chart']);
         $this->assertLessThanOrEqual(5, count($data['open']));
         $this->assertSame(count(dashboard::checks()->data), count($data['open']) + count($data['more']) + count($data['done']));
 
         $this->setUser($this->getDataGenerator()->create_user());
         $data = (new \local_activeguard\output\health_page())->export_for_template($output);
-        $this->assertCount(4, $data['tiles']);
+        $this->assertCount(5, $data['tiles']);
         $this->assertNull($data['chart']);
         $this->assertNull($data['tiles'][0]['url']);
     }

@@ -57,6 +57,7 @@ class dashboard {
             return [
                 'admins' => count(array_filter(explode(',', get_config('core', 'siteadmins')))),
                 'elevated' => elevation::count_running(),
+                'findings' => findings::count_open(),
                 'tokens' => $DB->count_records_select('external_tokens', $valid, [$now]),
             ];
         });

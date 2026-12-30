@@ -7,6 +7,14 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.7.0 - Unreleased
+
+- Login page: scripts of other servers without a checksum are left out, scripts and forms that are added later are reported, and a password is not sent to another server.
+- Roles of managers and course creators that came into a course with a backup are taken away, if the person could not have given them.
+- Scanners for keys and passwords in texts, for SCORM and H5P packages that talk to other servers, and for external tools that get the data of everybody.
+- Page with all findings: accept them, or remove a key from a text after a preview.
+- Command `cli/scan_content.php` for texts and packages that were there before.
+
 ## 0.6.0 - Unreleased
 
 - Limits for requests: forgotten passwords, registration, tokens, calendar export and web services.

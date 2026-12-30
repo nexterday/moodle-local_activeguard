@@ -82,7 +82,7 @@ class controls_page implements \renderable, \templatable {
                 'text' => get_string('mode_' . $mode, 'local_activeguard'),
                 'selected' => $mode === $present,
                 'disabled' => $mode === policy::ENFORCE && $mode !== $present && $obstacle !== null,
-            ], [policy::OFF, policy::OBSERVE, policy::ENFORCE]),
+            ], $control->canact ? [policy::OFF, policy::OBSERVE, policy::ENFORCE] : [policy::OFF, policy::OBSERVE]),
         ];
     }
 }

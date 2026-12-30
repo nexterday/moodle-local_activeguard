@@ -1,0 +1,75 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_activeguard/findings
+
+    What the scanners have found.
+
+    Example context (json):
+    {
+        "action": "https://example.org/local/activeguard/findings.php",
+        "sesskey": "abc",
+        "scanner": "",
+        "state": 0,
+        "scanners": [{"value": "secrets", "text": "Keys in texts", "selected": false}],
+        "states": [{"value": 0, "text": "Open", "selected": true}],
+        "count": 1,
+        "rows": [{"id": 3, "rule": "Key of AWS", "advice": "Change the key.", "scannername": "Keys in texts", "place": "page/12/content",
+                  "time": "1/02/26, 14:00", "url": "https://example.org/mod/page/view.php?id=5", "name": "Instructions",
+                  "canaccept": true, "canopen": false, "canredact": true}],
+        "paging": ""
+    }
+}}
+<div class="local-activeguard-findings">
+    <form method="get" action="{{action}}" class="local-activeguard-filter mb-3">
+        <div>
+            <label for="local-activeguard-scanner">{{#str}} findings_scanner, local_activeguard {{/str}}</label>
+            <select class="form-select custom-select" id="local-activeguard-scanner" name="scanner">
+                {{#scanners}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/scanners}}
+            </select>
+        </div>
+        <div>
+            <label for="local-activeguard-state">{{#str}} findings_state, local_activeguard {{/str}}</label>
+            <select class="form-select custom-select" id="local-activeguard-state" name="state">
+                {{#states}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/states}}
+            </select>
+        </div>
+        <button class="btn btn-secondary" type="submit">{{#str}} findings_show, local_activeguard {{/str}}</button>
+    </form>
+    <p>{{#str}} findings_count, local_activeguard, {{count}} {{/str}}</p>
+    {{#rows}}
+        <form class="local-activeguard-row" method="post" action="{{action}}">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="scanner" value="{{scanner}}">
+            <input type="hidden" name="state" value="{{state}}">
+            <input type="hidden" name="id" value="{{id}}">
+            <div class="local-activeguard-text">
+                <strong>{{rule}}</strong>
+                {{#url}}<div><a href="{{url}}">{{name}}</a></div>{{/url}}
+                <div>{{scannername}}: <code>{{place}}</code></div>
+                <div>{{advice}}</div>
+            </div>
+            <div class="local-activeguard-when">{{time}}</div>
+            <div>
+                {{#canredact}}<button class="btn btn-primary btn-sm" type="submit" name="action" value="redact">{{#str}} redact, local_activeguard {{/str}}</button>{{/canredact}}
+                {{#canaccept}}<button class="btn btn-secondary btn-sm" type="submit" name="action" value="accept">{{#str}} findings_accept, local_activeguard {{/str}}</button>{{/canaccept}}
+                {{#canopen}}<button class="btn btn-secondary btn-sm" type="submit" name="action" value="open">{{#str}} findings_reopen, local_activeguard {{/str}}</button>{{/canopen}}
+            </div>
+        </form>
+    {{/rows}}
+    {{{paging}}}
+</div>
