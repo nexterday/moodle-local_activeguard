@@ -66,6 +66,18 @@ under TP-20 to TP-26.
 - [ ] TP-65 Change a setting that a check looks at and choose "Check again now". The point is gone from the list.
 - [ ] TP-66 "Older entries" down to the first one, on a log with more than 200 lines: nothing is missing or shown twice.
 
+## Controls at the edge
+
+- [ ] TP-70 A new installation has all controls on "Observe". Nothing on the site behaves differently.
+- [ ] TP-71 Choose "Balanced". The answer to `curl -I <address>/login/index.php` has the headers of the control "Protection in the browser".
+- [ ] TP-72 Choose "Strict" on a site without `$CFG->local_activeguard_origin_secret`. The page names "Only through the proxy" as not active, and nobody is locked out.
+- [ ] TP-73 Set a secret of 40 characters and the control to "Enforce" while the proxy sends it. `curl` without the header gets 403, with it 200.
+- [ ] TP-74 As in TP-73, then `php local/activeguard/cli/reset_guard.php --observe`. `curl` without the header gets 200.
+- [ ] TP-75 With "Safe settings" on "Enforce", switch on *Allow EMBED and OBJECT tags*. It is off again after saving, and the log says "Safe setting restored".
+- [ ] TP-76 With "Internal network" on "Enforce", add a file by the address `http://127.0.0.1/` in a file picker. Moodle refuses it.
+- [ ] TP-77 Choose "Emergency lockdown" on a site with self registration. "Create new account" is gone. After "End the lockdown" it is back, and all modes are as before.
+- [ ] TP-78 After TP-20, `php local/activeguard/cli/restart_ledger.php --file=<full path>`. The file has all entries, the log begins with "New log started", and the command for checking finds no fault.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

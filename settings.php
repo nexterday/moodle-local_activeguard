@@ -34,6 +34,12 @@ $ADMIN->add($parent, new admin_externalpage(
     'local/activeguard:viewhealth'
 ));
 $ADMIN->add($parent, new admin_externalpage(
+    'local_activeguard_controls',
+    new lang_string('controlspage', 'local_activeguard'),
+    new moodle_url('/local/activeguard/controls.php'),
+    'moodle/site:config'
+));
+$ADMIN->add($parent, new admin_externalpage(
     'local_activeguard_ledger',
     new lang_string('ledgerpage', 'local_activeguard'),
     new moodle_url('/local/activeguard/ledger.php'),

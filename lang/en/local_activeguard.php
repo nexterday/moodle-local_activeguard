@@ -32,6 +32,7 @@ $string['activeguard:viewledger'] = 'View the security log';
 $string['actor'] = 'Done by';
 $string['admins_many'] = '{$a} people can do everything on this site. Give most of them a role with fewer rights.';
 $string['admins_ok'] = 'Number of site administrators: {$a}.';
+$string['area_edge'] = 'Edge of the site and its settings';
 $string['asof'] = 'Checked at {$a}.';
 $string['bruteforce_antihammer'] = 'The plugin Anti-hammering slows down whoever tries many passwords.';
 $string['bruteforce_lockout'] = 'An account is locked after {$a} wrong passwords.';
@@ -40,6 +41,7 @@ $string['by'] = 'By: {$a}';
 $string['bypass_ok'] = 'The emergency switch in config.php is off.';
 $string['bypass_on'] = 'The emergency switch in config.php is on: Active Guard does nothing and records nothing. Remove the line $CFG->local_activeguard_bypass.';
 $string['cachedef_dashboard'] = 'Figures and results of the dashboard';
+$string['cachedef_once'] = 'What was recorded a short time ago';
 $string['chart'] = 'Warnings and critical entries of the last 30 days';
 $string['checkadmins'] = 'Site administrators';
 $string['checkbruteforce'] = 'Password guessing';
@@ -52,6 +54,9 @@ $string['checkmfa'] = 'Second factor';
 $string['checkprivatenetwork'] = 'Internal network';
 $string['checkregistration'] = 'Self registration';
 $string['checksigningkey'] = 'Signing key';
+$string['choose'] = 'Choose';
+$string['chooseprofile'] = 'Choose: {$a}';
+$string['chosen'] = 'Chosen';
 $string['cli_badexpect'] = '--expect needs the form NUMBER:SIGNATURE, as printed by an earlier run.';
 $string['cli_busy'] = 'Somebody else is writing to the log. Please try again.';
 $string['cli_count'] = 'Entries: {$a->count}, emptied after data deletion requests: {$a->erased}, waiting for a signature: {$a->unsigned}';
@@ -69,28 +74,81 @@ Example:
   php local/activeguard/cli/verify_ledger.php';
 $string['cli_ok'] = 'All signatures are correct.';
 $string['cli_problem'] = 'Entry {$a->seq}: {$a->text}';
+$string['cli_resethelp'] = 'Lets people back in when Active Guard has locked them out.
+
+Options:
+  --observe    All controls only record what they would do
+  --off        All controls are switched off
+  -h, --help   Show this help
+
+If this command does not work either, add this line to config.php:
+  $CFG->local_activeguard_bypass = true;
+
+Example:
+  php local/activeguard/cli/reset_guard.php --observe';
+$string['cli_resetobserve'] = 'All controls only record now. Nobody is stopped.';
+$string['cli_resetoff'] = 'All controls are switched off.';
+$string['cli_restarted'] = 'Entries moved into the file: {$a}. The new log begins with a record of it.';
+$string['cli_restarthelp'] = 'Moves the whole security log into a file and starts a new one, after the log was found to be changed.
+
+Options:
+  --file=PATH   Full path of a new file outside of the web folder. Keep it as evidence
+  -h, --help    Show this help
+
+Example:
+  php local/activeguard/cli/restart_ledger.php --file=/root/activeguard-log.jsonl';
+$string['control_accounts'] = 'Close the entrance';
+$string['control_accounts_desc'] = 'Nobody can create an account or enter as a guest. For the time of an attack.';
+$string['control_headers'] = 'Protection in the browser';
+$string['control_headers_desc'] = 'Adds headers that stop guessing of file types, separate other windows and keep addresses of pages private.';
+$string['control_hsts'] = 'Only encrypted connections';
+$string['control_hsts_desc'] = 'Browsers refuse the site without https for half a year, also after this is switched off. Use it only if https will stay.';
+$string['control_network'] = 'Internal network';
+$string['control_network_desc'] = 'Moodle does not open addresses of the internal network. If the site uses a server there, such as an own AI server, that stops working.';
+$string['control_origin'] = 'Only through the proxy';
+$string['control_origin_desc'] = 'Refuses requests that do not carry the secret header of the proxy in front of the site.';
+$string['control_settings'] = 'Safe settings';
+$string['control_settings_desc'] = 'Keeps cookies protected, embedded objects off and cron away from the web, also if somebody changes these settings.';
+$string['controlsintro'] = 'A control in the mode "Observe" only records what it would have stopped. Look at the log for a while before you let it act.';
+$string['controlspage'] = 'Active Guard: controls';
 $string['csp_missing'] = 'No policy limits which scripts run on your pages. The plugin local_csp can add one.';
 $string['csp_off'] = 'The plugin local_csp is installed, but does not enforce a policy.';
 $string['csp_ok'] = 'The plugin local_csp enforces a policy.';
+$string['customprofile'] = 'Single controls were changed, so none of the profiles is chosen.';
+$string['detail_controls_reset'] = '{$a->mode}';
 $string['detail_entries_erased'] = 'Entries: {$a->count}';
 $string['detail_entries_pruned'] = 'Up to number {$a->upto}';
+$string['detail_log_restarted'] = 'Entries moved into a file: {$a->count}';
+$string['detail_origin_bypassed'] = '{$a->mode}';
+$string['detail_profile_chosen'] = '{$a->profile}';
 $string['detail_role_assigned'] = '{$a->role}';
 $string['detail_role_unassigned'] = '{$a->role}';
 $string['detail_setting_changed'] = '{$a->plugin} / {$a->name}';
+$string['detail_setting_restored'] = '{$a->name}';
 $string['details'] = 'Details';
 $string['download'] = 'Download as CSV';
+$string['endlockdown'] = 'End the lockdown';
+$string['enforced'] = '{$a->count} of {$a->all} act';
 $string['entrynumber'] = 'No. {$a}';
 $string['erased'] = 'Emptied after a data deletion request';
+$string['error_exists'] = 'This file exists already. Choose another name.';
+$string['error_path'] = 'Give the full path of a file in a folder that exists and is not part of the web folder.';
+$string['error_write'] = 'The file could not be written completely. The log was not changed.';
 $string['event_admin_added'] = 'Site administrator added';
 $string['event_admin_removed'] = 'Site administrator removed';
+$string['event_controls_reset'] = 'Controls reset on the server';
 $string['event_entries_erased'] = 'Personal data removed from the log';
 $string['event_entries_pruned'] = 'Old entries deleted';
 $string['event_entry_rejected'] = 'Forged entry found in the log';
 $string['event_log_exported'] = 'Security log downloaded';
+$string['event_log_restarted'] = 'New log started';
 $string['event_logged_in_as'] = 'Logged in as another person';
+$string['event_origin_bypassed'] = 'Request without the proxy';
+$string['event_profile_chosen'] = 'Profile chosen';
 $string['event_role_assigned'] = 'Role given for the whole site';
 $string['event_role_unassigned'] = 'Role taken away for the whole site';
 $string['event_setting_changed'] = 'Security setting changed';
+$string['event_setting_restored'] = 'Safe setting restored';
 $string['event_token_created'] = 'Web service token created';
 $string['everything'] = 'Everything';
 $string['filter_days_0'] = 'No limit';
@@ -123,11 +181,18 @@ $string['level_look'] = 'Needs attention';
 $string['mfa_nofactor'] = 'Multi-factor authentication is on, but no factor is enabled that people have to prove, such as an app or a security key.';
 $string['mfa_off'] = 'A stolen password is enough to log in. Switch on multi-factor authentication, at least for administrators.';
 $string['mfa_ok'] = 'Multi-factor authentication is on. Check in its settings who has to use it.';
+$string['mode_0'] = 'Off';
+$string['mode_1'] = 'Observe';
+$string['mode_2'] = 'Enforce';
 $string['newest'] = 'Newest entries';
 $string['nextstep'] = 'Next: {$a}';
 $string['noentries'] = 'There are no entries for this choice.';
+$string['notenforced'] = 'Saved, but these controls cannot act yet: {$a}. The page says what is missing.';
 $string['nothingtodo'] = 'Nothing needs your attention.';
 $string['number'] = 'No.';
+$string['obstacle_https'] = 'The address of the site does not begin with https.';
+$string['obstacle_origin'] = 'First add the secret of the proxy to config.php. The README says how.';
+$string['obstacle_originheader'] = 'This page was opened without the header of the proxy. You would lock yourself out.';
 $string['older'] = 'Older entries';
 $string['period'] = 'Period';
 $string['person'] = 'Name of a person';
@@ -149,6 +214,15 @@ $string['problem_gap'] = 'entries before it are missing, or it exists twice';
 $string['problem_startmissing'] = 'older entries were deleted without a record of it';
 $string['problem_unknownkey'] = 'was signed with a key that is no longer available';
 $string['problem_weakerkey'] = 'was signed with the stored key although the key in config.php was already in use';
+$string['profile_balanced'] = 'Balanced';
+$string['profile_balanced_desc'] = 'For everyday use. What rarely disturbs anybody acts, the rest only records.';
+$string['profile_custom'] = 'Own choice';
+$string['profile_lockdown'] = 'Emergency lockdown';
+$string['profile_lockdown_desc'] = 'During an attack. Nearly everything acts, and the entrance for new people is closed.';
+$string['profile_observe'] = 'Observe';
+$string['profile_observe_desc'] = 'Nothing is stopped. Good for the first weeks.';
+$string['profile_strict'] = 'Strict';
+$string['profile_strict_desc'] = 'For exams and sites with a high risk. People with many rights notice it.';
 $string['recording'] = 'Record security events';
 $string['recording_desc'] = 'Writes changes of administrators, roles for the whole site, security settings and web service tokens into the signed log.';
 $string['refresh'] = 'Check again now';
@@ -172,6 +246,8 @@ $string['signingkey_stored'] = 'The key that signs the log is stored in the data
 $string['signingkey_unreadable'] = 'The key that signs the log cannot be read, so nothing is recorded. This happens when a site was moved without the folder "secret" of its data folder. Restore that folder, or put an own key into config.php.';
 $string['solve'] = 'Open page';
 $string['solvename'] = 'Open page: {$a}';
+$string['stop_origin'] = 'This address does not answer directly.';
+$string['stopped'] = 'Active Guard has stopped this.';
 $string['system'] = 'System';
 $string['target'] = 'About';
 $string['taskcheckledger'] = 'Check the security log and delete old entries';
@@ -180,7 +256,9 @@ $string['tasksealledger'] = 'Sign waiting entries of the security log';
 $string['tile_admins'] = 'Site administrators';
 $string['tile_admins_note'] = 'They can do everything';
 $string['tile_attention'] = 'Warning or critical, last 24 hours';
+$string['tile_controls'] = 'Controls that act';
 $string['tile_critical'] = 'Critical, last 24 hours';
+$string['tile_profile'] = 'Profile: {$a}';
 $string['tile_tokens'] = 'Web service tokens';
 $string['tile_tokens_note'] = 'Including those of the Moodle App';
 $string['tile_week'] = 'Last 7 days: {$a}';

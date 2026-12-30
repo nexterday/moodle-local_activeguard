@@ -68,6 +68,11 @@
     content: "";
 }
 
+.local-activeguard-mode {
+    flex: 0 0 auto;
+    width: 12rem;
+}
+
 .local-activeguard-chart .chart-area .chart-image {
     position: relative;
     width: 100%;

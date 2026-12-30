@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_activeguard/controls
+
+    Profiles and controls.
+
+    Example context (json):
+    {
+        "action": "https://example.org/local/activeguard/controls.php",
+        "sesskey": "abc",
+        "paused": false,
+        "lockdown": false,
+        "custom": false,
+        "profiles": [{"id": "balanced", "name": "Balanced", "text": "For everyday use.", "chosen": true}],
+        "areas": [{"name": "Edge", "state": "1 of 2 act", "controls": [
+            {"id": "headers", "name": "Browser protection", "text": "Adds headers.", "obstacle": null,
+             "modes": [{"value": 2, "text": "Enforce", "selected": true, "disabled": false}]}
+        ]}]
+    }
+}}
+<div class="local-activeguard-controls">
+    {{#paused}}<div class="alert alert-danger">{{#str}} bypass_on, local_activeguard {{/str}}</div>{{/paused}}
+    <p>{{#str}} controlsintro, local_activeguard {{/str}}</p>
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <ul class="local-activeguard-tiles list-unstyled">
+            {{#profiles}}
+                <li class="local-activeguard-tile{{#chosen}} local-activeguard-tile-fine{{/chosen}}">
+                    <strong>{{name}}</strong>
+                    <span class="mb-2">{{text}}</span>
+                    {{#chosen}}<span class="mt-auto">{{#str}} chosen, local_activeguard {{/str}}</span>{{/chosen}}
+                    {{^chosen}}
+                        <button class="btn btn-secondary btn-sm mt-auto" type="submit" name="action" value="{{id}}" aria-label="{{#str}} chooseprofile, local_activeguard, {{name}} {{/str}}">
+                            {{#str}} choose, local_activeguard {{/str}}
+                        </button>
+                    {{/chosen}}
+                </li>
+            {{/profiles}}
+        </ul>
+        {{#custom}}<p>{{#str}} customprofile, local_activeguard {{/str}}</p>{{/custom}}
+        {{#lockdown}}
+            <p><button class="btn btn-primary" type="submit" name="action" value="end">{{#str}} endlockdown, local_activeguard {{/str}}</button></p>
+        {{/lockdown}}
+    </form>
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        {{#areas}}
+            <details class="local-activeguard-fold">
+                <summary><strong>{{name}}</strong> <span>{{state}}</span></summary>
+                {{#controls}}
+                    <div class="local-activeguard-row">
+                        <div class="local-activeguard-text">
+                            <label class="mb-0" for="local-activeguard-mode-{{id}}"><strong>{{name}}</strong></label>
+                            <div>{{text}}</div>
+                            {{#obstacle}}<div><em>{{obstacle}}</em></div>{{/obstacle}}
+                        </div>
+                        <select class="form-select custom-select local-activeguard-mode" id="local-activeguard-mode-{{id}}" name="mode[{{id}}]">
+                            {{#modes}}<option value="{{value}}"{{#selected}} selected{{/selected}}{{#disabled}} disabled{{/disabled}}>{{text}}</option>{{/modes}}
+                        </select>
+                    </div>
+                {{/controls}}
+            </details>
+        {{/areas}}
+        <button class="btn btn-primary mt-3" type="submit" name="action" value="save">{{#str}} savechanges {{/str}}</button>
+    </form>
+</div>

@@ -51,6 +51,24 @@ Feature: Health check and security log
     Then I should see "Emergency switch"
     And I should not see "Critical, last 24 hours"
 
+  Scenario: An administrator chooses a profile, changes one control and ends a lockdown
+    Given I log in as "admin"
+    And I navigate to "Security > Active Guard: controls" in site administration
+    When I press "Choose: Balanced"
+    Then I should see "Changes saved"
+    And the field "Protection in the browser" matches value "Enforce"
+    And the field "Internal network" matches value "Observe"
+    When I set the field "Internal network" to "Off"
+    And I press "Save changes"
+    Then I should see "Changes saved"
+    And I should see "Single controls were changed"
+    When I press "Choose: Emergency lockdown"
+    Then I should see "these controls cannot act yet: Only through the proxy"
+    And the field "Close the entrance" matches value "Enforce"
+    When I press "End the lockdown"
+    Then the field "Internal network" matches value "Off"
+    And the field "Close the entrance" matches value "Observe"
+
   @javascript @accessibility
   Scenario: Both pages can be read by everybody
     Given the following "system role assigns" exist:
@@ -62,3 +80,6 @@ Feature: Health check and security log
     When I visit "/local/activeguard/ledger.php"
     And I should see "Role given for the whole site"
     Then the ".local-activeguard-ledger" "css_element" should meet accessibility standards
+    When I visit "/local/activeguard/controls.php"
+    And I click on "Edge of the site and its settings" "text"
+    Then the ".local-activeguard-controls" "css_element" should meet accessibility standards

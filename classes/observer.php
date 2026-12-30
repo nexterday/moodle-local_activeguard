@@ -17,8 +17,8 @@
 namespace local_activeguard;
 
 use core\event\base;
-use local_activeguard\local\ledger\ledger;
-use local_activeguard\local\server_config;
+use local_activeguard\local\edge\runtime_settings;
+use local_activeguard\local\ledger\recorder;
 use local_activeguard\local\severity;
 
 /**
@@ -61,6 +61,9 @@ class observer {
             return;
         }
         self::record($event, 'setting_changed', severity::WARNING, ['name' => $name, 'plugin' => $iscore ? 'core' : $plugin]);
+        if ($iscore) {
+            runtime_settings::changed($name, (string) ($event->other['value'] ?? ''), (int) $event->userid);
+        }
     }
 
     /**
@@ -122,7 +125,7 @@ class observer {
     }
 
     /**
-     * Writes an entry. A fault here must never stop what the person was doing.
+     * Writes an entry about an event.
      *
      * @param base $event
      * @param string $type
@@ -137,14 +140,7 @@ class observer {
         array $payload,
         ?int $targetid = null
     ): void {
-        if (server_config::is_bypassed() || !get_config('local_activeguard', 'recording')) {
-            return;
-        }
-        try {
-            ledger::append($type, $severity, $payload, (int) $event->userid, $targetid ?? (int) $event->relateduserid);
-        } catch (\Throwable $e) {
-            debugging('local_activeguard could not record an event: ' . $e->getMessage(), DEBUG_NORMAL);
-        }
+        recorder::write($type, $severity, $payload, (int) $event->userid, $targetid ?? (int) $event->relateduserid);
     }
 
     /**

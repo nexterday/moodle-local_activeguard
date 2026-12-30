@@ -176,7 +176,7 @@ class verifier {
         $payload = json_decode((string) $row->payloadjson, true) ?: [];
         if ($row->eventtype === 'entries_erased') {
             $this->recorded += array_fill_keys($payload['seqs'] ?? [], true);
-        } else if ($row->eventtype === 'entries_pruned') {
+        } else if (in_array($row->eventtype, ['entries_pruned', 'log_restarted'], true)) {
             $this->pruned[] = [$payload['upto'] ?? 0, $payload['hash'] ?? ''];
         }
     }

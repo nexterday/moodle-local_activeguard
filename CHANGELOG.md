@@ -7,6 +7,12 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.3.0 - Unreleased
+
+- Page with all controls. Each can be off, observe or enforce. The profiles Balanced, Strict and Emergency lockdown set them together.
+- Safe settings, headers for browsers, internal network, access only through the proxy, closed entrance.
+- `cli/reset_guard.php` lets people in again, `cli/restart_ledger.php` moves a damaged log into a file and starts a new one.
+
 ## 0.2.0 - Unreleased
 
 - Dashboard with figures, a chart of 30 days and at most five things to do next. The rest opens on demand.

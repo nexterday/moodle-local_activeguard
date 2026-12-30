@@ -49,6 +49,27 @@ class server_config {
     }
 
     /**
+     * Secrets that the proxy in front of the site adds to each request. Two of them allow a change without a gap.
+     *
+     * @return string[]
+     */
+    public static function origin_secrets(): array {
+        return array_values(array_filter(
+            (array) self::read('origin_secret'),
+            static fn(mixed $secret): bool => is_string($secret) && strlen($secret) >= self::MIN_KEY_LENGTH
+        ));
+    }
+
+    /**
+     * Networks that may reach the server without the proxy, separated by commas.
+     *
+     * @return string
+     */
+    public static function origin_exempt(): string {
+        return (string) self::read('origin_exempt');
+    }
+
+    /**
      * The signing key, if a usable one is set.
      *
      * @return string|null

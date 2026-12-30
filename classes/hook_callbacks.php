@@ -1,0 +1,64 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace local_activeguard;
+
+use local_activeguard\local\control\policy;
+use local_activeguard\local\edge;
+
+/**
+ * Runs the controls at the points that Moodle offers.
+ *
+ * @package    local_activeguard
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class hook_callbacks {
+    /**
+     * Runs on every request, as soon as Moodle has read its settings.
+     *
+     * A fault in one control must neither stop the site nor the other controls.
+     *
+     * @param \core\hook\after_config $hook
+     */
+    public static function after_config(\core\hook\after_config $hook): void {
+        global $CFG;
+        if (during_initial_install() || !empty($CFG->upgraderunning) || policy::is_paused()) {
+            return;
+        }
+        self::each([
+            [edge\origin::class, 'run'],
+            [edge\runtime_settings::class, 'run'],
+            [edge\response_headers::class, 'run'],
+        ]);
+    }
+
+    /**
+     * Runs several controls.
+     *
+     * @param callable[] $controls
+     */
+    private static function each(array $controls): void {
+        foreach ($controls as $control) {
+            try {
+                $control();
+            } catch (\Throwable $e) {
+                debugging('local_activeguard: ' . $e->getMessage(), DEBUG_NORMAL);
+            }
+        }
+    }
+}

@@ -279,6 +279,32 @@ class ledger {
     }
 
     /**
+     * Removes all entries and continues with one that says so. The numbers go on, so nobody can take it for a new site.
+     *
+     * @param callable $save saves the entries while nobody can add one, and returns the details for the new entry
+     */
+    public static function restart(callable $save): void {
+        $done = self::locked(30, static function () use ($save): void {
+            global $DB;
+            self::seal_all();
+            $head = self::head();
+            $payload = $save() + ['upto' => $head->seq, 'hash' => $head->rowhash];
+            $transaction = $DB->start_delegated_transaction();
+            self::insert([
+                'eventtype' => 'log_restarted',
+                'severity' => severity::CRITICAL,
+                'payloadjson' => json_encode($payload),
+            ]);
+            self::seal_batch(keyring::current());
+            $DB->delete_records_select(self::TABLE, 'seq <= ?', [$head->seq]);
+            $transaction->allow_commit();
+        });
+        if (!$done) {
+            throw new \moodle_exception('locktimeout');
+        }
+    }
+
+    /**
      * Deletes signed entries. Needs the lock.
      *
      * @param int $before

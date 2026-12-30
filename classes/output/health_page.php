@@ -16,6 +16,7 @@
 
 namespace local_activeguard\output;
 
+use local_activeguard\local\control\policy;
 use local_activeguard\local\dashboard;
 use local_activeguard\local\severity;
 
@@ -96,13 +97,22 @@ class health_page implements \renderable, \templatable {
     private function site_tiles(): array {
         $site = dashboard::site()->data;
         $isadmin = has_capability('moodle/site:config', \context_system::instance());
-        return array_map(static fn(array $tile): array => [
+        $enforced = count(array_filter(policy::modes(), static fn(int $mode): bool => $mode === policy::ENFORCE));
+        $profile = get_string('profile_' . policy::profile(), 'local_activeguard');
+        $controls = [
+            'name' => get_string('tile_controls', 'local_activeguard'),
+            'figure' => $enforced,
+            'note' => get_string('tile_profile', 'local_activeguard', $profile),
+            'style' => $enforced ? 'fine' : 'look',
+            'url' => $isadmin ? (new \moodle_url('/local/activeguard/controls.php'))->out(false) : null,
+        ];
+        return array_merge([$controls], array_map(static fn(array $tile): array => [
             'name' => get_string('tile_' . $tile[0], 'local_activeguard'),
             'figure' => $site[$tile[0]],
             'note' => get_string('tile_' . $tile[0] . '_note', 'local_activeguard'),
             'style' => 'info',
             'url' => $isadmin ? (new \moodle_url($tile[1]))->out(false) : null,
-        ], [['admins', '/admin/roles/admins.php'], ['tokens', '/admin/webservice/tokens.php']]);
+        ], [['admins', '/admin/roles/admins.php'], ['tokens', '/admin/webservice/tokens.php']]));
     }
 
     /**

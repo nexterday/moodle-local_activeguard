@@ -86,14 +86,41 @@ class names {
         if (!$data || !get_string_manager()->string_exists($key, 'local_activeguard')) {
             return '';
         }
-        if (isset($data['roleid'])) {
-            $data['role'] = $this->roles[$data['roleid']] ?? $data['roleid'];
-        }
-        if (isset($data['seqs'])) {
-            $data['count'] = count($data['seqs']);
-        }
+        $data = $this->translate($data);
         $text = get_string($key, 'local_activeguard', array_filter($data, 'is_scalar'));
         // An entry of an older version can lack a value.
         return str_contains($text, '{$a') ? '' : $text;
+    }
+
+    /**
+     * Replaces stored codes by words.
+     *
+     * @param array $data
+     * @return array
+     */
+    private function translate(array $data): array {
+        $words = [
+            'roleid' => ['role', fn(mixed $value): string => (string) ($this->roles[(int) $value] ?? $value)],
+            'seqs' => ['count', static fn(mixed $value): string => (string) count((array) $value)],
+            'mode' => ['mode', static fn(mixed $value): string => self::word('mode', $value)],
+            'profile' => ['profile', static fn(mixed $value): string => self::word('profile', $value)],
+        ];
+        foreach (array_intersect_key($words, $data) as $name => [$place, $translate]) {
+            $data[$place] = $translate($data[$name]);
+        }
+        return $data;
+    }
+
+    /**
+     * The name of a stored code. An unknown one stays as it is.
+     *
+     * @param string $kind
+     * @param mixed $value
+     * @return string
+     */
+    private static function word(string $kind, mixed $value): string {
+        $value = clean_param((string) $value, PARAM_ALPHANUMEXT);
+        $key = $kind . '_' . $value;
+        return get_string_manager()->string_exists($key, 'local_activeguard') ? get_string($key, 'local_activeguard') : $value;
     }
 }
