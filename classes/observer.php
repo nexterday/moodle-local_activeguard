@@ -144,17 +144,6 @@ class observer {
     }
 
     /**
-     * A token for web services was created by a person. Those of the Moodle App are left out.
-     *
-     * @param \core\event\webservice_token_created $event
-     */
-    public static function token_created(\core\event\webservice_token_created $event): void {
-        if (empty($event->other['auto'])) {
-            self::record($event, 'token_created', severity::WARNING, ['tokenid' => (int) $event->objectid]);
-        }
-    }
-
-    /**
      * Somebody logged in as another person.
      *
      * @param \core\event\user_loggedinas $event

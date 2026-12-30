@@ -18,6 +18,7 @@ This file is part of Moodle - https://moodle.org/
 - The result of the last check of the log is signed, and switching the recording off is recorded.
 - Limits for requests count single addresses, and a whole network with ten times as much.
 - Pages for settings show the stored values, so that saving does not make the values of a control permanent.
+- Tokens that an administrator creates are recorded. Moodle has no event for them, so until now they were missing.
 - Files for the token of a web service are guarded like calls of web services.
 - Texts and packages with many findings are shortened to ten.
 - Service accounts that use web services keep their roles. Deleting a course with sealed grades is not reported as a change.

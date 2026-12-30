@@ -31,7 +31,6 @@ $callbacks = [
         '\core\event\config_log_created' => 'config_changed',
         '\core\event\role_assigned' => 'role_assigned',
         '\core\event\role_unassigned' => 'role_unassigned',
-        '\core\event\webservice_token_created' => 'token_created',
         '\core\event\user_loggedinas' => 'logged_in_as',
         '\core\event\user_loggedin' => 'logged_in',
         '\core\event\user_updated' => 'account_changed',

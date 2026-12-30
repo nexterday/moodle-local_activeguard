@@ -16,6 +16,7 @@
 
 namespace local_activeguard\task;
 
+use local_activeguard\local\identity\token_watch;
 use local_activeguard\local\ledger\ledger;
 
 /**
@@ -41,6 +42,7 @@ class seal_ledger extends \core\task\scheduled_task {
      */
     public function execute(): void {
         global $DB;
+        token_watch::run();
         if ($DB->record_exists_select(ledger::TABLE, 'seq IS NULL') && !ledger::seal()) {
             mtrace('Somebody else is signing. Trying again next time.');
         }

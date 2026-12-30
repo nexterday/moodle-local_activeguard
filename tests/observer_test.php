@@ -16,9 +16,11 @@
 
 namespace local_activeguard;
 
+use local_activeguard\local\identity\token_watch;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\severity;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(token_watch::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\observer::class)]
 /**
  * Tests of what is recorded.
@@ -27,6 +29,7 @@ use local_activeguard\local\severity;
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \local_activeguard\local\identity\token_watch
  * @covers     \local_activeguard\observer
  */
 final class observer_test extends \advanced_testcase {
@@ -119,16 +122,25 @@ final class observer_test extends \advanced_testcase {
         global $DB;
         $user = $this->getDataGenerator()->create_user();
         $context = \context_system::instance();
-        foreach ([true, false] as $auto) {
-            \core\event\webservice_token_created::create([
-                'objectid' => 5, 'relateduserid' => $user->id, 'other' => ['auto' => $auto],
-            ])->trigger();
-        }
+        $app = $DB->get_field('external_services', 'id', ['shortname' => MOODLE_OFFICIAL_MOBILE_SERVICE]);
+        $create = static fn(int $creatorid, int $userid, int $service): int => $DB->insert_record('external_tokens', [
+            'token' => random_string(32), 'tokentype' => EXTERNAL_TOKEN_PERMANENT, 'userid' => $userid,
+            'externalserviceid' => $service, 'contextid' => $context->id, 'creatorid' => $creatorid, 'timecreated' => time(),
+        ]);
+        $admin = (int) get_admin()->id;
+        $create($admin, (int) $user->id, 99);
+        $this->assertSame(0, token_watch::run());
+        $create((int) $user->id, (int) $user->id, (int) $app);
+        $create((int) $user->id, (int) $user->id, 99);
+        $create($admin, $admin, (int) $app);
+        $tokenid = $create($admin, (int) $user->id, 99);
+        $this->assertSame(1, token_watch::run());
+        $this->assertSame(0, token_watch::run());
         \core\event\user_loggedinas::create([
             'objectid' => $user->id, 'relateduserid' => $user->id, 'context' => $context,
             'other' => ['originalusername' => 'admin', 'loggedinasusername' => 'x'],
         ])->trigger();
-        $this->assertEquals([['token_created', ['tokenid' => 5]], ['logged_in_as', []]], $this->entries());
+        $this->assertEquals([['token_created', ['tokenid' => $tokenid]], ['logged_in_as', []]], $this->entries());
         $this->assertEquals(2, $DB->count_records(ledger::TABLE, ['actorid' => get_admin()->id, 'targetid' => $user->id]));
     }
 

@@ -52,7 +52,7 @@ under TP-20 to TP-26.
 - [ ] TP-10 Give `tom` the role Manager for the whole site, then in one course. Only the first is recorded.
 - [ ] TP-11 Change *Force users to log in*, then the theme. Only the first is recorded, with its name and without the value.
 - [ ] TP-12 Use "Log in as" for `tom`. The entry names `admin` and `tom`.
-- [ ] TP-13 Create a web service token for `tom`. The entry does not contain the token.
+- [ ] TP-13 Create a web service token for `tom` on the page *Manage tokens*. After cron there is an entry that names both people, but not the token.
 - [ ] TP-14 Make `ann` an administrator. The log shows `<b>Ann</b> Q & A` as text, neither bold nor with `&amp;`.
 - [ ] TP-15 Switch recording off, change a setting, switch it on. The change in between is missing, and the dashboard says so while it is off.
 
@@ -189,7 +189,7 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-149 Name only a deleted account in `$CFG->local_activeguard_pinned_admins`. Administrators keep their rights, and the check "Approved administrators" is critical.
 - [ ] TP-150 Switch "Emergency switch" on, choose another profile, switch it off. The chosen profile counts.
 - [ ] TP-151 Switch recording off. The last entry of the log says so, and it is critical.
-- [ ] TP-152 With "Accounts" on "Enforce" and self registration by email, save *Manage authentication* without a change. Self registration is still set after the control is back on "Observe".
+- [ ] TP-152 With "Accounts" on "Enforce" and self registration by email, save the page *Login settings* without a change. Self registration is still set after the control is back on "Observe".
 - [ ] TP-153 Delete a course with sealed grades. The log says that the seals were removed, and there is no critical entry.
 - [ ] TP-154 Change the setting `lastcheck` of the plugin with SQL. The check of the log is critical, and the next nightly task records it.
 
