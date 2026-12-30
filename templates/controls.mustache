@@ -70,7 +70,7 @@
                             {{#obstacle}}<div><em>{{obstacle}}</em></div>{{/obstacle}}
                             {{#fixed}}<div><em>{{#str}} fixedmode, local_activeguard {{/str}}</em></div>{{/fixed}}
                         </div>
-                        <select class="form-select custom-select local-activeguard-mode" id="local-activeguard-mode-{{id}}" name="mode[{{id}}]"{{#fixed}} disabled{{/fixed}}>
+                        <select class="form-control form-select local-activeguard-mode" id="local-activeguard-mode-{{id}}" name="mode[{{id}}]"{{#fixed}} disabled{{/fixed}}>
                             {{#modes}}<option value="{{value}}"{{#selected}} selected{{/selected}}{{#disabled}} disabled{{/disabled}}>{{text}}</option>{{/modes}}
                         </select>
                     </div>

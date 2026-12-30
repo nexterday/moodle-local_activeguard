@@ -34,7 +34,7 @@
         <form method="post" action="{{action}}" class="alert alert-warning">
             <input type="hidden" name="sesskey" value="{{sesskey}}">
             <input type="hidden" name="end" value="1">
-            <span class="me-3 mr-3">{{#str}} elevate_until, local_activeguard, {{until}} {{/str}}</span>
+            <span class="local-activeguard-until">{{#str}} elevate_until, local_activeguard, {{until}} {{/str}}</span>
             <button class="btn btn-primary" type="submit">{{#str}} elevate_end, local_activeguard {{/str}}</button>
         </form>
     {{/until}}

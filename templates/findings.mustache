@@ -38,13 +38,13 @@
     <form method="get" action="{{action}}" class="local-activeguard-filter mb-3">
         <div>
             <label for="local-activeguard-scanner">{{#str}} findings_scanner, local_activeguard {{/str}}</label>
-            <select class="form-select custom-select" id="local-activeguard-scanner" name="scanner">
+            <select class="form-control form-select" id="local-activeguard-scanner" name="scanner">
                 {{#scanners}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/scanners}}
             </select>
         </div>
         <div>
             <label for="local-activeguard-state">{{#str}} findings_state, local_activeguard {{/str}}</label>
-            <select class="form-select custom-select" id="local-activeguard-state" name="state">
+            <select class="form-control form-select" id="local-activeguard-state" name="state">
                 {{#states}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/states}}
             </select>
         </div>
