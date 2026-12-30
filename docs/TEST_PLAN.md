@@ -94,6 +94,17 @@ Test users: the administrator `admin`, a second administrator `second`, `manager
 - [ ] TP-89 With "Administrators and web services" enforced, call `core_webservice_get_site_info` with a token of `admin` (refused) and one of `teacher` (answered).
 - [ ] TP-90 Enforce "Changes past Moodle", run the task *Check the accounts of people with many rights*, then change the email address of `manager` with SQL and run it again. The check "Accounts with many rights" is critical until `manager` has a new password.
 
+## Rights that end
+
+Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatable`.
+
+- [ ] TP-91 `helper` finds "Administrator for a time" in the user menu, `teacher` does not, and gets an error at the address of the page.
+- [ ] TP-92 More than five minutes after the login, the page asks `helper` for a new login instead of showing the form.
+- [ ] TP-93 Log in again, enter the reason "Restore the course Chemistry 1" and 15 minutes. The site administration is there. In a second browser `helper` has no additional rights.
+- [ ] TP-94 During that time, add another person on the page *Site administrators*. Afterwards the list holds the new person, but not `helper`.
+- [ ] TP-95 Wait until the time is over, or press "End it now". The next page has no site administration.
+- [ ] TP-96 Give `manager` the role Manager for the whole site, set `lastaccess`, `timecreated` and the time of the role 100 days back, and run the task *Look for roles that nobody uses*. With "Observe" the log names the role, with "Enforce" it is gone.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

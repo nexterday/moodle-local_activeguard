@@ -25,6 +25,7 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use local_activeguard\local\identity\anchors;
 use local_activeguard\local\ledger\ledger;
+use local_activeguard\local\privilege\elevation;
 
 /**
  * Privacy provider.
@@ -41,6 +42,7 @@ class provider implements
     /** @var string[][] Other tables with one person in each row (userid), and what they hold about this person. */
     private const TABLES = [
         anchors::TABLE => ['userid', 'signature', 'timechanged'],
+        elevation::TABLE => ['userid', 'sessionhash', 'reason', 'ticketref', 'timestart', 'timeexpires', 'timeended'],
     ];
 
     /**

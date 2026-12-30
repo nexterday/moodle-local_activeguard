@@ -112,7 +112,11 @@ class health_page implements \renderable, \templatable {
             'note' => get_string('tile_' . $tile[0] . '_note', 'local_activeguard'),
             'style' => 'info',
             'url' => $isadmin ? (new \moodle_url($tile[1]))->out(false) : null,
-        ], [['admins', '/admin/roles/admins.php'], ['tokens', '/admin/webservice/tokens.php']]));
+        ], [
+            ['admins', '/admin/roles/admins.php'],
+            ['elevated', '/local/activeguard/elevate.php'],
+            ['tokens', '/admin/webservice/tokens.php'],
+        ]));
     }
 
     /**

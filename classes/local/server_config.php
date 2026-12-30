@@ -63,7 +63,26 @@ class server_config {
      * @return int[]
      */
     public static function pinned_admins(): array {
-        $list = self::read('pinned_admins');
+        return self::read_ids('pinned_admins');
+    }
+
+    /**
+     * Ids of the people who may become an administrator for a short time.
+     *
+     * @return int[]
+     */
+    public static function elevatable(): array {
+        return self::read_ids('elevatable');
+    }
+
+    /**
+     * Reads a list of ids, written as an array or with commas.
+     *
+     * @param string $name
+     * @return int[]
+     */
+    private static function read_ids(string $name): array {
+        $list = self::read($name);
         return array_values(array_filter(array_map('intval', is_array($list) ? $list : explode(',', (string) $list))));
     }
 

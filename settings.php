@@ -67,6 +67,19 @@ if ($hassiteconfig) {
             0 => new lang_string('keepforever', 'local_activeguard'),
         ]
     ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/dormantdays',
+        new lang_string('dormantdays', 'local_activeguard'),
+        new lang_string('dormantdays_desc', 'local_activeguard'),
+        45,
+        [
+            30 => new lang_string('numdays', '', 30),
+            45 => new lang_string('numdays', '', 45),
+            90 => new lang_string('numdays', '', 90),
+            180 => new lang_string('numdays', '', 180),
+            365 => new lang_string('numdays', '', 365),
+        ]
+    ));
     $settings->add(new \local_activeguard\admin\setting_ranges(
         'local_activeguard/fence_ranges',
         new lang_string('fence_ranges', 'local_activeguard'),

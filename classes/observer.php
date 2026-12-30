@@ -22,6 +22,7 @@ use local_activeguard\local\identity\anchors;
 use local_activeguard\local\identity\role_quarantine;
 use local_activeguard\local\identity\session_guard;
 use local_activeguard\local\ledger\recorder;
+use local_activeguard\local\privilege\elevation;
 use local_activeguard\local\severity;
 
 /**
@@ -61,6 +62,7 @@ class observer {
         }
         if ($iscore && $name === 'siteadmins') {
             self::admins_changed($event);
+            elevation::admins_changed((string) $event->other['value']);
             return;
         }
         self::record($event, 'setting_changed', severity::WARNING, ['name' => $name, 'plugin' => $iscore ? 'core' : $plugin]);

@@ -90,6 +90,7 @@ class registry {
             new control('email', 'identity', [$enforce, $enforce, $enforce]),
             new control('roles', 'identity', [$observe, $enforce, $enforce]),
             new control('services', 'identity', [$observe, $enforce, $enforce]),
+            new control('dormant', 'identity', [$observe, $enforce, $enforce]),
         ];
     }
 }

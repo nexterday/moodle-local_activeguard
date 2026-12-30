@@ -17,6 +17,7 @@
 namespace local_activeguard\local;
 
 use local_activeguard\local\ledger\reader;
+use local_activeguard\local\privilege\elevation;
 
 /**
  * Figures and checks for the dashboard. They are kept for a few minutes, so that a large site is not counted at every visit.
@@ -55,6 +56,7 @@ class dashboard {
             $valid = 'validuntil IS NULL OR validuntil = 0 OR validuntil > ?';
             return [
                 'admins' => count(array_filter(explode(',', get_config('core', 'siteadmins')))),
+                'elevated' => elevation::count_running(),
                 'tokens' => $DB->count_records_select('external_tokens', $valid, [$now]),
             ];
         });

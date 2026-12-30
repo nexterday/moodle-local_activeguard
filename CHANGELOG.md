@@ -7,6 +7,12 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.5.0 - Unreleased
+
+- Administrator for a time: people named in `config.php` get the rights for 15 to 120 minutes, after a new login and with a reason, only in one browser. Nothing is written into the list of administrators.
+- Once a day, a control finds roles of managers and course creators whose owners no longer come.
+- Checks for unused roles and for managers of categories.
+
 ## 0.4.0 - Unreleased
 
 - Controls for the accounts of administrators and people with other far-reaching rights: administrators named in `config.php`, known networks, one session only, stolen sessions, changes of the email address, roles for the whole site, web services.

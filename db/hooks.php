@@ -36,4 +36,8 @@ $callbacks = [
         'hook' => \core_user\hook\before_user_updated::class,
         'callback' => [\local_activeguard\hook_callbacks::class, 'before_user_updated'],
     ],
+    [
+        'hook' => \core_user\hook\extend_user_menu::class,
+        'callback' => [\local_activeguard\hook_callbacks::class, 'extend_user_menu'],
+    ],
 ];

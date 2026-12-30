@@ -19,6 +19,7 @@ namespace local_activeguard;
 use local_activeguard\local\control\policy;
 use local_activeguard\local\edge;
 use local_activeguard\local\identity;
+use local_activeguard\local\privilege\elevation;
 
 /**
  * Runs the controls at the points that Moodle offers.
@@ -44,6 +45,7 @@ class hook_callbacks {
         self::each([
             [edge\origin::class, 'run'],
             [identity\pinned_admins::class, 'run'],
+            [elevation::class, 'run'],
             [edge\runtime_settings::class, 'run'],
             [edge\response_headers::class, 'run'],
             [identity\session_guard::class, 'run'],
@@ -57,6 +59,22 @@ class hook_callbacks {
      */
     public static function before_user_updated(\core_user\hook\before_user_updated $hook): void {
         identity\email_lock::check($hook->user, $hook->currentuserdata);
+    }
+
+    /**
+     * Shows people who can become an administrator for a time the way to it.
+     *
+     * @param \core_user\hook\extend_user_menu $hook
+     */
+    public static function extend_user_menu(\core_user\hook\extend_user_menu $hook): void {
+        if (elevation::is_eligible(identity\privileged::present_id())) {
+            $hook->add_navitem((object) [
+                'itemtype' => 'link',
+                'url' => new \moodle_url('/local/activeguard/elevate.php'),
+                'title' => get_string('elevatepage', 'local_activeguard'),
+                'titleidentifier' => 'elevatepage,local_activeguard',
+            ]);
+        }
     }
 
     /**

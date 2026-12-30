@@ -16,8 +16,11 @@
 
 namespace local_activeguard\local\identity;
 
+use local_activeguard\local\server_config;
+
 /**
- * People who can take over the site: administrators, and everybody with a role that can change settings or give roles.
+ * People who can take over the site: administrators, those who can become one for a time, and everybody with a role that can
+ * change settings or give roles.
  *
  * @package    local_activeguard
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -47,7 +50,7 @@ class privileged {
               WHERE ra.contextid = :place AND rc.contextid = :defined AND rc.permission = :allow AND rc.capability $insql",
             $params + ['place' => $system, 'defined' => $system, 'allow' => CAP_ALLOW]
         );
-        $admins = array_filter(explode(',', $CFG->siteadmins));
+        $admins = array_merge(array_filter(explode(',', $CFG->siteadmins)), server_config::elevatable());
         return array_values(array_unique(array_map('intval', array_merge($admins, $holders))));
     }
 

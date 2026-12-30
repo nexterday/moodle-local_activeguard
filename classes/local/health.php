@@ -56,6 +56,8 @@ class health {
             new checks\admins(),
             new checks\pinnedadmins(),
             new checks\accounts(),
+            new checks\dormant(),
+            new checks\categorymanagers(),
             new checks\mfa(),
             new checks\bruteforce(),
             new checks\privatenetwork(),
