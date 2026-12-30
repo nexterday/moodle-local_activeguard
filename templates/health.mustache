@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - https:moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https:www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_activeguard/health
+
+    The state of the site in plain words.
+
+    Example context (json):
+    {
+        "headline": "Some things need your attention.",
+        "alert": "warning",
+        "act": 0,
+        "look": 1,
+        "fine": 1,
+        "ledgerurl": "https://example.org/local/activeguard/ledger.php",
+        "rows": [
+            {"level": "look", "label": "Needs attention", "name": "Second factor", "summary": "A password is enough.",
+             "url": "https://example.org/admin/settings.php"},
+            {"level": "fine", "label": "Protected", "name": "Security log", "summary": "Complete.", "url": null}
+        ]
+    }
+}}
+<div class="local-activeguard-health">
+    <div class="alert alert-{{alert}}">
+        <p class="h5 mb-1">{{headline}}</p>
+        <p class="mb-0">{{#str}} counts, local_activeguard, {"act": {{act}}, "look": {{look}}, "fine": {{fine}}} {{/str}}</p>
+    </div>
+    <p>{{#str}} healthintro, local_activeguard {{/str}}</p>
+    {{#ledgerurl}}
+        <p><a class="btn btn-secondary" href="{{ledgerurl}}">{{#str}} openledger, local_activeguard {{/str}}</a></p>
+    {{/ledgerurl}}
+    <ul class="list-group">
+        {{#rows}}
+            <li class="list-group-item local-activeguard-row">
+                <span class="local-activeguard-level"><span class="badge local-activeguard-{{level}}">{{label}}</span></span>
+                <div class="local-activeguard-text">
+                    <strong>{{name}}</strong>
+                    <div>{{{summary}}}</div>
+                </div>
+                {{#url}}
+                    <a class="btn btn-secondary btn-sm" href="{{url}}" aria-label="{{#str}} solvename, local_activeguard, {{name}} {{/str}}">
+                        {{#str}} solve, local_activeguard {{/str}}
+                    </a>
+                {{/url}}
+            </li>
+        {{/rows}}
+    </ul>
+</div>

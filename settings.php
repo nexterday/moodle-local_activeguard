@@ -1,0 +1,65 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Adds the pages and the settings to the site administration.
+ *
+ * @package    local_activeguard
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+// The security category exists only for people who may configure the site.
+$parent = $ADMIN->locate('security') ? 'security' : 'root';
+$ADMIN->add($parent, new admin_externalpage(
+    'local_activeguard_health',
+    new lang_string('healthpage', 'local_activeguard'),
+    new moodle_url('/local/activeguard/status.php'),
+    'local/activeguard:viewhealth'
+));
+$ADMIN->add($parent, new admin_externalpage(
+    'local_activeguard_ledger',
+    new lang_string('ledgerpage', 'local_activeguard'),
+    new moodle_url('/local/activeguard/ledger.php'),
+    'local/activeguard:viewledger'
+));
+
+if ($hassiteconfig) {
+    $settings = new admin_settingpage('local_activeguard', new lang_string('pluginname', 'local_activeguard'));
+    $settings->add(new admin_setting_configcheckbox(
+        'local_activeguard/recording',
+        new lang_string('recording', 'local_activeguard'),
+        new lang_string('recording_desc', 'local_activeguard'),
+        1
+    ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/retentiondays',
+        new lang_string('retentiondays', 'local_activeguard'),
+        new lang_string('retentiondays_desc', 'local_activeguard'),
+        365,
+        [
+            90 => new lang_string('numdays', '', 90),
+            180 => new lang_string('numdays', '', 180),
+            365 => new lang_string('numdays', '', 365),
+            730 => new lang_string('numdays', '', 730),
+            0 => new lang_string('keepforever', 'local_activeguard'),
+        ]
+    ));
+    $ADMIN->add('localplugins', $settings);
+}
