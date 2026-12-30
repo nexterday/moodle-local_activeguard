@@ -52,7 +52,7 @@ under TP-20 to TP-26.
 - [ ] TP-10 Give `tom` the role Manager for the whole site, then in one course. Only the first is recorded.
 - [ ] TP-11 Change *Force users to log in*, then the theme. Only the first is recorded, with its name and without the value.
 - [ ] TP-12 Use "Log in as" for `tom`. The entry names `admin` and `tom`.
-- [ ] TP-13 Create a web service token for `tom` on the page *Manage tokens*. After cron there is an entry that names both people, but not the token.
+- [ ] TP-13 Create a web service token for `tom` on the page *Manage tokens*. After cron there is an entry that names both people, but not the token. Tokens that people get for the Moodle App are left out.
 - [ ] TP-14 Make `ann` an administrator. The log shows `<b>Ann</b> Q & A` as text, neither bold nor with `&amp;`.
 - [ ] TP-15 Switch recording off, change a setting, switch it on. The change in between is missing, and the dashboard says so while it is off.
 

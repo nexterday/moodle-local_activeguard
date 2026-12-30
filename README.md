@@ -192,6 +192,7 @@ policy that the site keeps a security log, and ask your data protection officer 
   from pages are not seen.
 - The scanners know patterns. Code or text that is put together in an unusual way stays unseen, and some findings are false alarms.
 - Names of people in texts for AI services are not recognised.
+- Somebody who knows how the decoys work can avoid them.
 - Commands that do not load Moodle are not seen.
 - Brute force on the login page, a content security policy and robots at the registration are left to Moodle and to the plugins
   `auth_antihammer`, `local_csp` and `tool_registrationrules`. The dashboard says when such a protection is missing.

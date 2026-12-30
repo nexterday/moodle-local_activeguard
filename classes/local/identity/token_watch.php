@@ -35,8 +35,8 @@ class token_watch {
     /** @var string Setting with the number of the last token that was looked at. */
     private const LAST = 'lasttoken';
 
-    /** @var int The most tokens of one run. */
-    private const BATCH = 200;
+    /** @var int The most tokens of one run. At the start of a term, thousands of people get one for the Moodle App. */
+    private const BATCH = 5000;
 
     /**
      * Looks at the tokens that are new since the last run.
