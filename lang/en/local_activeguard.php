@@ -53,6 +53,10 @@ $string['aidata_iban'] = 'bank account';
 $string['aidata_insurance'] = 'insurance number';
 $string['ailimit'] = 'Characters for AI in one hour';
 $string['ailimit_desc'] = 'How much text one person may send to AI services in an hour. The whole site may send 50 times as much. A page of a book has about 2,000 characters. The control "Amount of text for AI" uses it, besides the limits of Moodle for the number of requests.';
+$string['alert_subject'] = '{$a->site}: critical security entries ({$a->count})';
+$string['alert_text'] = 'Active Guard has recorded critical entries since the last message: {$a}';
+$string['alerts'] = 'Messages about critical entries';
+$string['alerts_desc'] = 'Administrators and people with the right to read the log get a message about critical entries, at most every ten minutes. Everybody can choose in the own notification settings how it arrives.';
 $string['area_ai'] = 'Texts for AI services';
 $string['area_content'] = 'Login page, courses and packages';
 $string['area_data'] = 'Data that leaves the site';
@@ -76,6 +80,8 @@ $string['change_form'] = 'New form with a password';
 $string['change_script'] = 'New script';
 $string['change_target'] = 'Password form sent to another server';
 $string['chart'] = 'Warnings and critical entries of the last 30 days';
+$string['chat_more'] = 'and {$a} more';
+$string['chat_title'] = 'Active Guard on {$a}';
 $string['checkaccounts'] = 'Accounts with many rights';
 $string['checkadmins'] = 'Site administrators';
 $string['checkbruteforce'] = 'Password guessing';
@@ -90,6 +96,7 @@ $string['checkledger'] = 'Security log';
 $string['checkmfa'] = 'Second factor';
 $string['checkoldpasswords'] = 'Old passwords';
 $string['checkopenfindings'] = 'Findings of the scanners';
+$string['checkoutside'] = 'Copy of the log outside';
 $string['checkpinnedadmins'] = 'Approved administrators';
 $string['checkprivatenetwork'] = 'Internal network';
 $string['checkregistration'] = 'Self registration';
@@ -101,8 +108,29 @@ $string['chosen'] = 'Chosen';
 $string['cli_badexpect'] = '--expect needs the form NUMBER:SIGNATURE, as printed by an earlier run.';
 $string['cli_busy'] = 'Somebody else is writing to the log. Please try again.';
 $string['cli_count'] = 'Entries: {$a->count}, emptied after data deletion requests: {$a->erased}, waiting for a signature: {$a->unsigned}';
+$string['cli_drillhelp'] = 'Tries whether the plugin notices something and tells somebody. Known bad examples go to the detectors, and one entry marked as a drill goes into the log, to the administrators and to the place outside. Nothing else changes.
+
+Options:
+  -h, --help   Show this help
+
+Example:
+  php local/activeguard/cli/drill.php';
 $string['cli_end'] = 'End of the log: {$a}
 Keep this line in another place and pass it with --expect next time. Only then deleted entries at the end are found.';
+$string['cli_exportchanged'] = 'The file or its signature is missing, was changed, or was signed with another key.';
+$string['cli_exported'] = 'Entries written: {$a}. The file with the ending .sig proves that nobody has changed them.';
+$string['cli_exportgenuine'] = 'The file was written by this site and has not been changed.';
+$string['cli_exporthelp'] = 'Writes a part of the log into a file with a signature, or checks such a file.
+
+Options:
+  --file=PATH    Full path of a new file outside of the web folder
+  --from=DATE    First day, for example 2027-01-01
+  --to=DATE      Day after the last one
+  --check=PATH   Check a file that was written before. The file with the ending .sig has to be beside it
+  -h, --help     Show this help
+
+Example:
+  php local/activeguard/cli/export_ledger.php --file=/var/backups/log-2027-01.jsonl --from=2027-01-01 --to=2027-02-01';
 $string['cli_help'] = 'Checks the signatures of the security log.
 
 Options:
@@ -255,6 +283,7 @@ $string['detail_finding'] = '{$a->rulename}, {$a->place}';
 $string['detail_finding_reopened'] = '{$a->rulename}, {$a->place}';
 $string['detail_finding_settled'] = '{$a->rulename}, {$a->place}';
 $string['detail_grades_sealed'] = 'Course {$a->courseid}, grade items: {$a->count}';
+$string['detail_log_exported'] = 'Entries: {$a->count}';
 $string['detail_log_restarted'] = 'Entries moved into a file: {$a->count}';
 $string['detail_login_page_changed'] = '{$a->changename}, {$a->host}';
 $string['detail_login_too_old'] = '{$a->mode}';
@@ -283,6 +312,15 @@ $string['dormant_none'] = 'All managers and course creators have been here in th
 $string['dormantdays'] = 'Role not used after';
 $string['dormantdays_desc'] = 'Used by the control "Roles that nobody uses". Think of long holidays.';
 $string['download'] = 'Download as CSV';
+$string['drill_ai'] = 'Orders and an address in a text for AI';
+$string['drill_chain'] = 'Signatures of the log';
+$string['drill_code'] = 'Back door in the code of a plugin';
+$string['drill_failed'] = 'FAILED';
+$string['drill_fine'] = 'Fine';
+$string['drill_log'] = 'Entry in the log';
+$string['drill_next'] = 'Now look whether the message about the drill arrives: with the next run of cron for the administrators, and in the system outside, if you have set one.';
+$string['drill_outside'] = 'Sending to the place outside';
+$string['drill_secret'] = 'Key in a text';
 $string['elevate_done'] = 'You are no longer an administrator.';
 $string['elevate_end'] = 'End it now';
 $string['elevate_history'] = 'Former times';
@@ -318,6 +356,7 @@ $string['event_command'] = 'Command on the server';
 $string['event_controls_reset'] = 'Controls reset on the server';
 $string['event_decoy_touched'] = 'Decoy touched';
 $string['event_dormant_role'] = 'Role that nobody uses';
+$string['event_drill'] = 'Drill, no attack';
 $string['event_elevation_ended'] = 'Administrator for a time: ended';
 $string['event_elevation_started'] = 'Administrator for a time: started';
 $string['event_email_changed'] = 'Email address of a person with many rights changed';
@@ -330,7 +369,7 @@ $string['event_finding'] = 'New finding of a scanner';
 $string['event_finding_reopened'] = 'Finding opened again';
 $string['event_finding_settled'] = 'Finding accepted';
 $string['event_grades_sealed'] = 'Grades sealed';
-$string['event_log_exported'] = 'Security log downloaded';
+$string['event_log_exported'] = 'Log exported to a file';
 $string['event_log_restarted'] = 'New log started';
 $string['event_logged_in_as'] = 'Logged in as another person';
 $string['event_login_page_changed'] = 'Login page changed in a browser';
@@ -409,6 +448,7 @@ $string['mail_address_body'] = 'The email address of your account on {$a->site} 
 If it was not you, contact the administrators of the site at once:
 {$a->url}';
 $string['mail_address_subject'] = 'Your email address on {$a} was changed';
+$string['messageprovider:alert'] = 'Critical security entries';
 $string['mfa_nofactor'] = 'Multi-factor authentication is on, but no factor is enabled that people have to prove, such as an app or a security key.';
 $string['mfa_off'] = 'A stolen password is enough to log in. Switch on multi-factor authentication, at least for administrators.';
 $string['mfa_ok'] = 'Multi-factor authentication is on. Check in its settings who has to use it.';
@@ -432,6 +472,26 @@ $string['obstacle_originheader'] = 'This page was opened without the header of t
 $string['older'] = 'Older entries';
 $string['oldpasswords_none'] = 'No password is stored in an old way.';
 $string['oldpasswords_some'] = 'Accounts with a password that is stored in an old way: {$a}. Moodle renews it at the next login. For people who do not come back, use the command cli/old_passwords.php.';
+$string['outside'] = 'Outside of the site';
+$string['outside_desc'] = 'Whoever takes over the site can also reach its log. A copy outside shows what happened, and that nothing was cut off.';
+$string['outside_error'] = 'The last attempt to send the log outside failed on {$a->time}: {$a->text}. The entries are kept and sent again.';
+$string['outside_failed'] = 'The place outside did not accept the entries ({$a}).';
+$string['outside_nohttps'] = 'The address has to start with https.';
+$string['outside_none'] = 'The log exists only on this site. The settings can send a copy to a system for monitoring.';
+$string['outside_ok'] = 'New entries of the log are sent outside.';
+$string['outsideformat'] = 'Send entries to';
+$string['outsideformat_cef'] = 'Web address, Common Event Format (CEF)';
+$string['outsideformat_chat'] = 'Web address of a chat, such as Slack or Mattermost';
+$string['outsideformat_desc'] = 'People have a changing name of 16 characters that is only the same within a day, and addresses are never sent. The number of the entry leads back to the person in the log of this site.';
+$string['outsideformat_json'] = 'Web address, one line of JSON for each entry';
+$string['outsideformat_off'] = 'Nothing';
+$string['outsideformat_syslog'] = 'Log service of this server (syslog), Common Event Format';
+$string['outsidelevel'] = 'From which severity';
+$string['outsidelevel_desc'] = 'Entries below stay on this site.';
+$string['outsidesecret'] = 'Secret for the signature';
+$string['outsidesecret_desc'] = 'If it is set, each message has the header X-Active-Guard-Signature with the HMAC-SHA-256 of its content, so the receiver can check where it comes from.';
+$string['outsideurl'] = 'Web address';
+$string['outsideurl_desc'] = 'It has to start with https. Moodle refuses addresses in the own network, unless they are allowed in the HTTP security settings.';
 $string['period'] = 'Period';
 $string['person'] = 'Name of a person';
 $string['pinned_core'] = 'The line $CFG->siteadmins in config.php decides who is an administrator.';
@@ -491,6 +551,29 @@ $string['refresh'] = 'Check again now';
 $string['registration_closed'] = 'People cannot create accounts themselves.';
 $string['registration_open'] = 'Anybody, also robots, can create accounts. Set up reCAPTCHA, or install the plugin tool_registrationrules.';
 $string['registration_protected'] = 'People can create accounts themselves, and there is protection against robots.';
+$string['report_blocked'] = 'Set to enforce, but cannot act yet';
+$string['report_checksact'] = 'Checks now: act now';
+$string['report_checkslook'] = 'Checks now: look at it';
+$string['report_control'] = 'Control';
+$string['report_controls'] = 'Controls now, profile {$a}';
+$string['report_critical'] = 'Critical entries';
+$string['report_events'] = 'What was recorded';
+$string['report_figures'] = 'Figures';
+$string['report_findings'] = 'Open findings of the scanners now';
+$string['report_info'] = 'Entries for information';
+$string['report_intro'] = 'This report shows what Active Guard has recorded and how it is set. It names nobody. It can support an audit, but it does not prove that the site meets a standard or a law.';
+$string['report_logbroken'] = 'Checked on {$a->time}, entries: {$a->count}. The log was changed.';
+$string['report_logfine'] = 'Checked on {$a->time}, entries: {$a->count}. No change was found.';
+$string['report_logtitle'] = 'State of the log';
+$string['report_mode'] = 'Mode';
+$string['report_number'] = 'Number';
+$string['report_period'] = 'Period';
+$string['report_range'] = '{$a->from} to {$a->to}';
+$string['report_severity'] = 'Severity';
+$string['report_show'] = 'Show report';
+$string['report_warning'] = 'Warnings';
+$string['report_what'] = 'Figure';
+$string['reportpage'] = 'Active Guard: report';
 $string['reset'] = 'Reset';
 $string['retentiondays'] = 'Keep entries for';
 $string['retentiondays_desc'] = 'Older entries are deleted every night, unless the log was found to be changed.';
@@ -589,6 +672,7 @@ $string['taskchecksite'] = 'Run the checks that take longer';
 $string['taskscanserver'] = 'Look at the server, the database and the code of plugins';
 $string['taskscantools'] = 'Look what external tools get to know';
 $string['tasksealledger'] = 'Sign waiting entries of the security log';
+$string['tasksendoutside'] = 'Send new log entries and messages';
 $string['tile_admins'] = 'Site administrators';
 $string['tile_admins_note'] = 'They can do everything';
 $string['tile_attention'] = 'Warning or critical, last 24 hours';

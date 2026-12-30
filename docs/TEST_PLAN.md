@@ -152,6 +152,19 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-130 Copy `config.php` to `config.php~` in the web folder and run `scan_server`. The finding is critical. Delete it, run again: the finding is gone.
 - [ ] TP-131 Run `admin/cli/reset_password.php --username=ann --password=Test-1-abc`. The log has the command and the account of the server, but neither "ann" nor the password. `cron.php` is not recorded.
 
+## Outside of the site
+
+- [ ] TP-132 Set "Send entries to" to JSON and the address of a receiver with https. Give somebody a role for the whole site. Within two minutes the receiver has one line with the entry, without names and without addresses of the network.
+- [ ] TP-133 Stop the receiver, cause three warnings, start it again after five minutes. The dashboard shows the error in between. All three arrive, in order and once.
+- [ ] TP-134 Set a secret. The header `X-Active-Guard-Signature` equals `sha256=` and the output of `openssl dgst -sha256 -hmac <secret>` over the content.
+- [ ] TP-135 The same with CEF and your system for monitoring: event, severity and time are recognised.
+- [ ] TP-136 Set the format to syslog. The entries are in the journal of the server under `activeguard`.
+- [ ] TP-137 Cause 50 critical entries in a minute. Each administrator gets one message with the number 50, and no other for ten minutes.
+- [ ] TP-138 Run `cli/drill.php`. All lines say "Fine", the message arrives, and the site is as before.
+- [ ] TP-139 Export a month with `cli/export_ledger.php`, then check the file. Change one character: the check fails with exit code 1.
+- [ ] TP-140 Print the report of 90 days to PDF. It fits on A4, and names nobody.
+- [ ] TP-141 A person with only `viewhealth` opens `report.php`: no access.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

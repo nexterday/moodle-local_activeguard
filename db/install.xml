@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/activeguard/db" VERSION="2026123009" COMMENT="XMLDB file for Moodle local/activeguard"
+<XMLDB PATH="local/activeguard/db" VERSION="2026123010" COMMENT="XMLDB file for Moodle local/activeguard"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >

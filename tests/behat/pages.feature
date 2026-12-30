@@ -153,3 +153,6 @@ Feature: Health check and security log
     Then the ".local-activeguard-controls" "css_element" should meet accessibility standards
     When I visit "/local/activeguard/findings.php"
     Then the ".local-activeguard-findings" "css_element" should meet accessibility standards
+    When I navigate to "Security > Active Guard: report" in site administration
+    Then I should see "It names nobody"
+    And the ".local-activeguard-report" "css_element" should meet accessibility standards

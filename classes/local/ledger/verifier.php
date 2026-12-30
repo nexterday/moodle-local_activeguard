@@ -16,6 +16,7 @@
 
 namespace local_activeguard\local\ledger;
 
+use local_activeguard\local\portions;
 use local_activeguard\local\server_config;
 
 /**
@@ -68,15 +69,16 @@ class verifier {
      *
      * @param int $expectseq place of an entry noted earlier, 0 for none
      * @param string $expecthash its signature
+     * @param int $tries how often to start again if entries are deleted meanwhile
      * @return \stdClass ok, count, unsigned, erased, seq, rowhash, problems
      */
-    public function run(int $expectseq = 0, string $expecthash = ''): \stdClass {
+    public function run(int $expectseq = 0, string $expecthash = '', int $tries = 2): \stdClass {
         global $DB;
         $count = 0;
         $first = null;
         $previous = null;
         $found = $expectseq === 0;
-        $rows = $DB->get_recordset_select(ledger::TABLE, 'seq IS NOT NULL', null, 'seq, id');
+        $rows = portions::read(ledger::TABLE, 'seq IS NOT NULL', [], 2000, 'seq');
         foreach ($rows as $row) {
             $row->seq = (int) $row->seq;
             $first ??= $row;
@@ -89,7 +91,10 @@ class verifier {
             $found = $found || ($row->seq === $expectseq && hash_equals($row->rowhash, $expecthash));
             $previous = $row;
         }
-        $rows->close();
+        if ($first && $tries > 0 && (int) $DB->get_field(ledger::TABLE, 'MIN(seq)', []) !== $first->seq) {
+            // Old entries were deleted while this was reading, which looks like a gap.
+            return (new self())->run($expectseq, $expecthash, $tries - 1);
+        }
 
         $this->check_start($first);
         foreach (array_keys(array_diff_key($this->erased, $this->recorded)) as $seq) {

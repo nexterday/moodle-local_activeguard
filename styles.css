@@ -110,6 +110,10 @@
     margin-top: 1.5rem;
 }
 
+.local-activeguard-table {
+    max-width: 50rem;
+}
+
 .badge.local-activeguard-act {
     background-color: #b02a37;
     color: #fff;

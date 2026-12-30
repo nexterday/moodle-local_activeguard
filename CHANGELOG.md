@@ -7,6 +7,14 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.10.0 - Unreleased
+
+- New entries of the log can be sent outside every minute: to a web address as JSON or CEF, to a chat, or to the log service of the server. People have a name that changes every day.
+- Messages to administrators about critical entries, at most every ten minutes.
+- Report of a period that can be printed and names nobody.
+- `cli/export_ledger.php` writes a part of the log into a signed file and checks such a file.
+- `cli/drill.php` tries the detectors, the log and the messages without changing the site.
+
 ## 0.9.0 - Unreleased
 
 - An uploaded plugin is looked at before Moodle installs it, and refused if it has code that is typical for back doors.

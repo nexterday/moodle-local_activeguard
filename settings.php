@@ -57,6 +57,12 @@ $ADMIN->add($parent, new admin_externalpage(
     new moodle_url('/local/activeguard/ledger.php'),
     'local/activeguard:viewledger'
 ));
+$ADMIN->add($parent, new admin_externalpage(
+    'local_activeguard_report',
+    new lang_string('reportpage', 'local_activeguard'),
+    new moodle_url('/local/activeguard/report.php'),
+    ['local/activeguard:viewledger', 'local/activeguard:viewhealth']
+));
 
 if ($hassiteconfig) {
     $settings = new admin_settingpage('local_activeguard', new lang_string('pluginname', 'local_activeguard'));
@@ -128,6 +134,44 @@ if ($hassiteconfig) {
         new lang_string('ailimit_desc', 'local_activeguard'),
         300000,
         [50000 => '50,000', 100000 => '100,000', 300000 => '300,000', 1000000 => '1,000,000']
+    ));
+    $settings->add(new admin_setting_heading(
+        'local_activeguard/outside',
+        new lang_string('outside', 'local_activeguard'),
+        new lang_string('outside_desc', 'local_activeguard')
+    ));
+    $settings->add(new admin_setting_configcheckbox(
+        'local_activeguard/alerts',
+        new lang_string('alerts', 'local_activeguard'),
+        new lang_string('alerts_desc', 'local_activeguard'),
+        1
+    ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/outsideformat',
+        new lang_string('outsideformat', 'local_activeguard'),
+        new lang_string('outsideformat_desc', 'local_activeguard'),
+        'off',
+        \local_activeguard\local\outside\forwarder::formats()
+    ));
+    $settings->add(new admin_setting_configtext(
+        'local_activeguard/outsideurl',
+        new lang_string('outsideurl', 'local_activeguard'),
+        new lang_string('outsideurl_desc', 'local_activeguard'),
+        '',
+        PARAM_URL
+    ));
+    $settings->add(new admin_setting_configpasswordunmask(
+        'local_activeguard/outsidesecret',
+        new lang_string('outsidesecret', 'local_activeguard'),
+        new lang_string('outsidesecret_desc', 'local_activeguard'),
+        ''
+    ));
+    $settings->add(new admin_setting_configselect(
+        'local_activeguard/outsidelevel',
+        new lang_string('outsidelevel', 'local_activeguard'),
+        new lang_string('outsidelevel_desc', 'local_activeguard'),
+        \local_activeguard\local\severity::WARNING,
+        \local_activeguard\local\severity::options()
     ));
     $ADMIN->add('localplugins', $settings);
 }

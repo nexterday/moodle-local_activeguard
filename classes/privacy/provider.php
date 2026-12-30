@@ -26,6 +26,7 @@ use core_privacy\local\request\writer;
 use local_activeguard\local\grades\seals;
 use local_activeguard\local\identity\anchors;
 use local_activeguard\local\ledger\ledger;
+use local_activeguard\local\portions;
 use local_activeguard\local\privilege\elevation;
 
 /**
@@ -117,7 +118,7 @@ class provider implements
                 continue;
             }
             $entries = [];
-            $rows = $DB->get_recordset_select(ledger::TABLE, 'actorid = ? OR targetid = ?', [$userid, $userid], 'id');
+            $rows = portions::read(ledger::TABLE, 'actorid = ? OR targetid = ?', [$userid, $userid]);
             foreach ($rows as $row) {
                 $entries[] = (object) [
                     'event' => get_string('event_' . $row->eventtype, 'local_activeguard'),
@@ -126,7 +127,6 @@ class provider implements
                     'time' => transform::datetime($row->timecreated),
                 ];
             }
-            $rows->close();
             writer::with_context($context)->export_data(
                 [get_string('pluginname', 'local_activeguard')],
                 (object) ['entries' => $entries]

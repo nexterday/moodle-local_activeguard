@@ -59,6 +59,7 @@ class health {
             new checks\dormant(),
             new checks\categorymanagers(),
             new checks\decoycheck(),
+            new checks\outside(),
             new checks\openfindings(),
             new checks\oldpasswords(),
             new checks\scripts(),

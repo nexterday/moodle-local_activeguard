@@ -16,6 +16,8 @@
 
 namespace local_activeguard\local\ledger;
 
+use local_activeguard\local\portions;
+
 /**
  * Moves the whole log into a file and starts a new one. The way out after the log was found to be changed.
  *
@@ -48,7 +50,7 @@ class archive {
      *
      * @param string $file
      */
-    private static function check_path(string $file): void {
+    public static function check_path(string $file): void {
         global $CFG;
         $folder = realpath(dirname($file));
         $isfull = str_starts_with($file, '/') || preg_match('/^[a-z]:[\\\\\/]/i', $file);
@@ -64,21 +66,21 @@ class archive {
      * Writes one line of JSON for each entry.
      *
      * @param string $file
+     * @param string $where condition, empty for all entries
+     * @param array $params
      * @return int
      */
-    private static function write(string $file): int {
-        global $DB;
+    public static function write(string $file, string $where = '', array $params = []): int {
         $umask = umask(0077);
         $handle = fopen($file, 'x');
         umask($umask);
         $count = 0;
         $written = $handle !== false;
-        $rows = $DB->get_recordset(ledger::TABLE, null, 'id');
+        $rows = portions::read(ledger::TABLE, $where, $params);
         foreach ($rows as $row) {
             $written = $written && fwrite($handle, json_encode($row, JSON_INVALID_UTF8_SUBSTITUTE) . "\n") !== false;
             $count++;
         }
-        $rows->close();
         $written = $written && fflush($handle) && fsync($handle) && fclose($handle);
         if (!$written || self::count_lines($file) !== $count) {
             throw new \moodle_exception('error_write', 'local_activeguard');

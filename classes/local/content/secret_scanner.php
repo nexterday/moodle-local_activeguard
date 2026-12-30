@@ -18,6 +18,7 @@ namespace local_activeguard\local\content;
 
 use local_activeguard\local\findings;
 use local_activeguard\local\ledger\recorder;
+use local_activeguard\local\portions;
 use local_activeguard\local\severity;
 
 /**
@@ -74,7 +75,9 @@ class secret_scanner {
         }
         $count = 0;
         $start = \core\di::get(\core\clock::class)->time();
-        $rows = $DB->get_recordset($table, $conditions, 'id', 'id, ' . implode(', ', self::TABLES[$table]));
+        $where = implode(' AND ', array_map(static fn(string $column): string => "$column = ?", array_keys($conditions)));
+        $fields = 'id, ' . implode(', ', self::TABLES[$table]);
+        $rows = portions::read($table, $where, array_values($conditions), 200, 'id', $fields);
         foreach ($rows as $row) {
             $found = self::scan_row($table, $row);
             $count += $found;
@@ -82,7 +85,6 @@ class secret_scanner {
                 findings::sweep('secrets', $start + 1, "$table/$row->id/");
             }
         }
-        $rows->close();
         return $count;
     }
 

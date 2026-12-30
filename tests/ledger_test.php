@@ -19,6 +19,7 @@ namespace local_activeguard;
 use local_activeguard\local\ledger\keyring;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\ledger\verifier;
+use local_activeguard\local\portions;
 use local_activeguard\local\severity;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\local_activeguard\local\ledger\ledger::class)]
@@ -38,6 +39,7 @@ use local_activeguard\local\severity;
  * @covers     \local_activeguard\local\ledger\keyring
  * @covers     \local_activeguard\local\ledger\signer
  * @covers     \local_activeguard\local\ledger\verifier
+ * @covers     \local_activeguard\local\portions
  * @covers     \local_activeguard\task\seal_ledger
  * @covers     \local_activeguard\task\check_ledger
  */
@@ -303,5 +305,25 @@ final class ledger_test extends \advanced_testcase {
         global $DB;
         ledger::append('setting_changed', severity::INFO, ['name' => str_repeat('x', 10000)]);
         $this->assertSame('{"truncated":true}', $DB->get_field(ledger::TABLE, 'payloadjson', []));
+    }
+
+    /**
+     * Reading in portions gives every row once, also when rows share a value at the end of a portion.
+     */
+    public function test_portions(): void {
+        global $DB;
+        for ($i = 0; $i < 7; $i++) {
+            ledger::append('drill', 0);
+        }
+        $ids = array_map('intval', $DB->get_fieldset_select(ledger::TABLE, 'id', 'seq IS NOT NULL ORDER BY id'));
+        $DB->set_field_select(ledger::TABLE, 'seq', 4, 'seq IN (3, 4, 5)');
+        foreach ([1, 2, 3, 7, 50] as $size) {
+            foreach (['id', 'seq'] as $key) {
+                $rows = portions::read(ledger::TABLE, 'severity = ? OR severity = ?', [0, 1], $size, $key);
+                $rows = iterator_to_array($rows, false);
+                $this->assertSame($ids, array_map('intval', array_column($rows, 'id')), "$size $key");
+            }
+        }
+        $this->assertSame([], iterator_to_array(portions::read(ledger::TABLE, 'severity = ?', [9])));
     }
 }

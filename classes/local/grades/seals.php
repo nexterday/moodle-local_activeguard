@@ -19,6 +19,7 @@ namespace local_activeguard\local\grades;
 use local_activeguard\local\findings;
 use local_activeguard\local\ledger\keyring;
 use local_activeguard\local\ledger\recorder;
+use local_activeguard\local\portions;
 use local_activeguard\local\severity;
 
 /**
@@ -94,8 +95,8 @@ class seals {
         global $DB;
         $now = \core\di::get(\core\clock::class)->time();
         $changed = 0;
-        $conditions = ['timechanged' => 0] + ($courseid ? ['courseid' => $courseid] : []);
-        $seals = $DB->get_recordset(self::TABLE, $conditions, 'id');
+        $where = 'timechanged = 0' . ($courseid ? ' AND courseid = ?' : '');
+        $seals = portions::read(self::TABLE, $where, $courseid ? [$courseid] : []);
         foreach ($seals as $seal) {
             $item = $DB->get_record('grade_items', ['id' => $seal->gradeitemid]);
             if ($item && self::is_same($item, $seal->signature)) {
@@ -117,7 +118,6 @@ class seals {
             );
             $changed++;
         }
-        $seals->close();
         return $changed;
     }
 
