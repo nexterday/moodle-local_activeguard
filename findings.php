@@ -25,6 +25,7 @@
 
 use local_activeguard\local\content\secret_scanner;
 use local_activeguard\local\findings;
+use local_activeguard\local\server\data_scanner;
 
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
@@ -40,6 +41,11 @@ $id = optional_param('id', 0, PARAM_INT);
 
 if ($action !== '' && $id) {
     require_sesskey();
+    if ($action === 'move') {
+        $row = $DB->get_record(findings::TABLE, ['id' => $id, 'scanner' => 'files'], '*', MUST_EXIST);
+        $ismoved = data_scanner::quarantine($row->place);
+        redirect($url, get_string($ismoved ? 'file_moved' : 'file_notmoved', 'local_activeguard'));
+    }
     if ($action !== 'redact') {
         findings::set_state($id, $action === 'accept' ? findings::ACCEPTED : findings::OPEN);
         redirect($url, get_string('changessaved'));

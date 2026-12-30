@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_activeguard';
-$plugin->version = 2026123008;
+$plugin->version = 2026123009;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 503];
 $plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.8.0';
+$plugin->release = '0.9.0';

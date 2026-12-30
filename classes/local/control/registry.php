@@ -42,7 +42,8 @@ class registry {
     public static function all(): array {
         if (self::$controls === null) {
             self::$controls = [];
-            foreach (array_merge(self::edge(), self::identity(), self::content(), self::ai(), self::data()) as $control) {
+            $areas = [self::edge(), self::identity(), self::content(), self::ai(), self::data(), self::server()];
+            foreach (array_merge(...$areas) as $control) {
                 self::$controls[$control->id] = $control;
             }
         }
@@ -122,6 +123,20 @@ class registry {
             new control('aidata', 'ai', [$observe, $enforce, $enforce]),
             new control('aiorders', 'ai', [$observe, $observe, $enforce]),
             new control('ailimit', 'ai', [$observe, $enforce, $enforce]),
+        ];
+    }
+
+    /**
+     * Controls for the server.
+     *
+     * @return control[]
+     */
+    private static function server(): array {
+        [$observe, $enforce] = [policy::OBSERVE, policy::ENFORCE];
+        return [
+            new control('uploads', 'server', [$observe, $enforce, $enforce]),
+            new control('server', 'server', [$observe, $observe, $observe], null, false),
+            new control('commands', 'server', [$observe, $observe, $observe], null, false),
         ];
     }
 

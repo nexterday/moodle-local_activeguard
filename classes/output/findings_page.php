@@ -103,6 +103,7 @@ class findings_page implements \renderable, \templatable {
             'name' => $context ? $context->get_context_name(false, false, false) : null,
             'canaccept' => $state === findings::OPEN,
             'canopen' => $state === findings::ACCEPTED,
+            'canmove' => $row->scanner === 'files' && $state === findings::OPEN,
             'canredact' => $row->scanner === 'secrets' && $state === findings::OPEN,
         ];
     }

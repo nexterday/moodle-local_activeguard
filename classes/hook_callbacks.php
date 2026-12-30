@@ -23,6 +23,8 @@ use local_activeguard\local\dataloss;
 use local_activeguard\local\edge;
 use local_activeguard\local\identity;
 use local_activeguard\local\privilege\elevation;
+use local_activeguard\local\server\commands;
+use local_activeguard\local\server\plugin_scanner;
 
 /**
  * Runs the controls at the points that Moodle offers.
@@ -52,6 +54,8 @@ class hook_callbacks {
             [edge\runtime_settings::class, 'run'],
             [edge\response_headers::class, 'run'],
             [login_page::class, 'run'],
+            [plugin_scanner::class, 'run'],
+            [commands::class, 'run'],
             [identity\session_guard::class, 'run'],
             [edge\rate_limits::class, 'run'],
             [dataloss\decoys::class, 'run'],

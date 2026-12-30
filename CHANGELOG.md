@@ -7,6 +7,13 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.9.0 - Unreleased
+
+- An uploaded plugin is looked at before Moodle installs it, and refused if it has code that is typical for back doors.
+- Daily look at the server: files with code in the data folder, rights, triggers and functions in the database, code of installed plugins, and files such as `config.php~` that anybody can download.
+- Files with code in the data folder can be moved to a quarantine folder from the page with the findings.
+- Commands on the server are recorded, without the values of their options.
+
 ## 0.8.0 - Unreleased
 
 - Texts for the AI services of Moodle: email addresses, bank accounts, card and insurance numbers are replaced, known phrases with orders are refused, and the amount of text in an hour is limited.

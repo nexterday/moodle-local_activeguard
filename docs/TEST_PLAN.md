@@ -141,6 +141,17 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-122 Give an account a password with bcrypt and a last access two years ago. `cli/old_passwords.php` counts it, with `--apply` the person can only get in with "Lost password?". An administrator with such a password is not touched.
 - [ ] TP-123 Put 64 random characters into `/etc/moodle/activeguard.key` and set `$CFG->local_activeguard_key_file`. The check "Signing key" is green. With a file in the web folder it is red.
 
+## Server, database and plugins
+
+- [ ] TP-124 Make a plugin `block_evil` with `eval(base64_decode($_POST['x']));` in `lib.php`, enforce "Packages of plugins" and upload it. The page says the file and the reason, and the folder `blocks/evil` does not exist. On "Observe" Moodle goes on, and the log has the entry.
+- [ ] TP-125 Upload three plugins from the Moodle Marketplace that you use. None is refused.
+- [ ] TP-126 Put `shell.php` with an old date into `moodledata/temp`, run `scan_server`. The finding appears. "Move to quarantine" moves it to `moodledata/activeguard_quarantine`, named after its content.
+- [ ] TP-127 Run `scan_server` on a site that has been used for months. No finding from the caches, language packs or a running backup.
+- [ ] TP-128 Create a trigger on `mdl_user` in MariaDB, and one in PostgreSQL. Both are found, and move to "No longer there" when they are dropped.
+- [ ] TP-129 Let the site use the account `root` or a superuser. There are findings for the rights. With an account that has rights only for its own database there are none.
+- [ ] TP-130 Copy `config.php` to `config.php~` in the web folder and run `scan_server`. The finding is critical. Delete it, run again: the finding is gone.
+- [ ] TP-131 Run `admin/cli/reset_password.php --username=ann --password=Test-1-abc`. The log has the command and the account of the server, but neither "ann" nor the password. `cron.php` is not recorded.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

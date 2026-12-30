@@ -30,7 +30,7 @@
         "count": 1,
         "rows": [{"id": 3, "rule": "Key of AWS", "advice": "Change the key.", "scannername": "Keys in texts", "place": "page/12/content",
                   "time": "1/02/26, 14:00", "url": "https://example.org/mod/page/view.php?id=5", "name": "Instructions",
-                  "canaccept": true, "canopen": false, "canredact": true}],
+                  "canaccept": true, "canopen": false, "canredact": true, "canmove": false}],
         "paging": ""
     }
 }}
@@ -66,6 +66,7 @@
             <div class="local-activeguard-when">{{time}}</div>
             <div>
                 {{#canredact}}<button class="btn btn-primary btn-sm" type="submit" name="action" value="redact">{{#str}} redact, local_activeguard {{/str}}</button>{{/canredact}}
+                {{#canmove}}<button class="btn btn-primary btn-sm" type="submit" name="action" value="move">{{#str}} file_move, local_activeguard {{/str}}</button>{{/canmove}}
                 {{#canaccept}}<button class="btn btn-secondary btn-sm" type="submit" name="action" value="accept">{{#str}} findings_accept, local_activeguard {{/str}}</button>{{/canaccept}}
                 {{#canopen}}<button class="btn btn-secondary btn-sm" type="submit" name="action" value="open">{{#str}} findings_reopen, local_activeguard {{/str}}</button>{{/canopen}}
             </div>
