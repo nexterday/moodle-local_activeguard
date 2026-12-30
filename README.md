@@ -202,8 +202,8 @@ policy that the site keeps a security log, and ask your data protection officer 
 
 | What | How much (version 1.0.0-beta1) |
 |---|---|
-| Unit tests | 149 tests with 1,531 checks, on Moodle 4.5 and 5.3, each with MariaDB and PostgreSQL |
-| Browser tests | 7 scenarios with 127 steps in Chrome, with accessibility checks, on Moodle 4.5 and 5.3 |
+| Unit tests | 149 tests with 1,531 checks, on Moodle 4.5, 5.0 and 5.3 with MariaDB and PostgreSQL, on 5.1 and 5.2 with PostgreSQL |
+| Browser tests | 7 scenarios with 127 steps in Chrome, with accessibility checks, on Moodle 4.5 to 5.3 |
 | Large site | 1,000,000 log entries and 100,000 people: each view of the log below 0.2 seconds, on MariaDB and PostgreSQL |
 | Many findings | 200 administrators, 200 tokens, 10,000 findings: dashboard 0.19 seconds, then 0.003 seconds from the cache |
 | Grades | Sealing 12,000 grades 4.0 seconds, comparing them 0.04 seconds |
@@ -211,7 +211,8 @@ policy that the site keeps a security log, and ask your data protection officer 
 | False alarms | Rules for plugin code tried on 21,265 PHP files of Moodle and plugins: no false alarm |
 | AI | Texts for a local model (`qwen2.5:7b`) with personal data and orders |
 
-Times were measured on one computer with the database in memory; a real server is slower.
+Times were measured on one computer with the database in memory; a real server is slower. The trials with grades, false alarms and AI
+were made during development with versions 0.8 to 0.11 and not repeated with this one.
 
 Not tested: MySQL, several web servers, and daily use on a real site. There was no audit by somebody outside of the project. These numbers do
 not replace a trial on your own site.
