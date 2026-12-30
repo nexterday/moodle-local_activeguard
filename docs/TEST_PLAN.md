@@ -192,6 +192,7 @@ Test user: `helper` without any role, named in `$CFG->local_activeguard_elevatab
 - [ ] TP-152 With "Accounts" on "Enforce" and self registration by email, save the page *Login settings* without a change. Self registration is still set after the control is back on "Observe".
 - [ ] TP-153 Delete a course with sealed grades. The log says that the seals were removed, and there is no critical entry.
 - [ ] TP-154 Change the setting `lastcheck` of the plugin with SQL. The check of the log is critical, and the next nightly task records it.
+- [ ] TP-155 Install the plugin on a site without cron, change a setting, and start cron after three days. The nightly check records no change of its result.
 
 ## Rights and privacy
 
@@ -218,9 +219,13 @@ number of entries.
 
 | Figure | Value | Version, setup |
 |---|---|---|
-| Each view of the log with 1,000,000 entries and 100,000 people | 1 to 95 ms | 0.2.0, Moodle 5.3, PHP 8.3, MariaDB 11.4 and PostgreSQL 17 in memory, 30 December 2026 |
-| Figures of the dashboard, the same log | 35 ms, then from the cache for five minutes | the same |
-| Signing 100,000 waiting entries | 22 s | 0.1.0, Moodle 5.3, PHP 8.3, MariaDB 11.4 in memory, 30 December 2026 |
+| Each view of the log with 1,000,000 entries and 100,000 people | 1 to 117 ms | Moodle 5.3, PHP 8.3, MariaDB 11.4 and PostgreSQL 17 in memory, 30 December 2026 |
+| Dashboard with 200 administrators, 200 tokens, 10,000 findings | 188 ms, then 3 ms from the cache | 1.0.0-beta1, MariaDB, the same setup |
+| Report of 365 days with 1,000,000 entries | 919 ms | the same |
+| Page 200 of the findings | 12 ms | the same |
+| Sealing 12,000 grades, comparing them | 4.0 s, 0.04 s | MariaDB, the same setup |
+| Export of 1,000,000 entries into a signed file | complete, the check finds one changed character | the same |
+| Signing 100,000 waiting entries | 22 s | 0.1.0, MariaDB, the same setup |
 | Checking 100,000 entries | 1.3 s, 69 MB | the same |
 | 8 processes, 150 entries each | no gap, all signed | the same |
 

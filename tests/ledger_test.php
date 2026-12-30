@@ -343,6 +343,10 @@ final class ledger_test extends \advanced_testcase {
         (new task\check_ledger())->execute();
         $this->assertFalse(last_check::is_suspicious());
         $clock->bump(3 * DAYSECS);
+        // Cron has never run, for example because the site is new.
+        set_config('lastcheck', '', 'local_activeguard');
+        $this->assertFalse(last_check::is_suspicious());
+        $DB->set_field('task_scheduled', 'lastruntime', 1000, ['classname' => '\\' . task\check_ledger::class]);
         foreach (['', '{"time":1,"ok":true,"count":1,"seq":1}'] as $i => $forged) {
             set_config('lastcheck', $forged, 'local_activeguard');
             $this->assertTrue(last_check::is_suspicious());

@@ -16,6 +16,8 @@
 
 namespace local_activeguard\local\ledger;
 
+use local_activeguard\task\check_ledger;
+
 /**
  * Result of the last check of the log, with a signature.
  *
@@ -69,7 +71,7 @@ class last_check {
     /**
      * Whether somebody has changed or removed the result.
      *
-     * Entries are signed by a task, so if there are old ones the nightly check has run too.
+     * A result that is missing counts only if the task has run before: cron can start days after the installation.
      *
      * @return bool
      */
@@ -78,9 +80,15 @@ class last_check {
         if (self::read()) {
             return false;
         }
+        if ((string) get_config('local_activeguard', self::SETTING) !== '') {
+            return true;
+        }
+        $task = \core\task\manager::get_scheduled_task(check_ledger::class);
+        if (!$task || !$task->get_last_run_time()) {
+            return false;
+        }
         $before = \core\di::get(\core\clock::class)->time() - 2 * DAYSECS;
-        return (string) get_config('local_activeguard', self::SETTING) !== ''
-            || $DB->record_exists_select(ledger::TABLE, 'seq IS NOT NULL AND timecreated < ?', [$before]);
+        return $DB->record_exists_select(ledger::TABLE, 'seq IS NOT NULL AND timecreated < ?', [$before]);
     }
 
     /**

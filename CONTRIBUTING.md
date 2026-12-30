@@ -21,6 +21,11 @@ What to try by hand is in the [test plan](docs/TEST_PLAN.md). Every fixed bug ad
 
 Add a class to `classes/check/`, its name as `check<name>` to the language file, and the class to `health::own_checks()`.
 
+## Another control
+
+Add it to `classes/local/control/registry.php` with its mode in each profile, and `control_<id>` and `control_<id>_desc` to the language
+file. Ask `policy::mode('<id>')` in the code. It has to record while it observes, and must never lock out the last administrator.
+
 ## Another event
 
 Add it to `db/events.php` and `classes/observer.php`, and its text as `event_<type>` to the language file. Raise `version.php`.

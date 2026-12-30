@@ -8,3 +8,5 @@ This file is part of Moodle - https://moodle.org/
 # Upgrading
 
 Install the new version over the old one and run the Moodle upgrade. No other steps are needed so far.
+
+New controls of a later version start with "Observe", also if you use another profile. Choose the profile again to switch them on.
