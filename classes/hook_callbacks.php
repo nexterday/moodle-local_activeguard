@@ -67,14 +67,22 @@ class hook_callbacks {
      * @param \core_user\hook\extend_user_menu $hook
      */
     public static function extend_user_menu(\core_user\hook\extend_user_menu $hook): void {
-        if (elevation::is_eligible(identity\privileged::present_id())) {
-            $hook->add_navitem((object) [
-                'itemtype' => 'link',
-                'url' => new \moodle_url('/local/activeguard/elevate.php'),
-                'title' => get_string('elevatepage', 'local_activeguard'),
-                'titleidentifier' => 'elevatepage,local_activeguard',
-            ]);
+        if (!elevation::is_eligible(identity\privileged::present_id())) {
+            return;
         }
+        $url = new \moodle_url('/local/activeguard/elevate.php');
+        $title = get_string('elevatepage', 'local_activeguard');
+        if (method_exists($hook, 'add_menu_item')) {
+            $hook->add_menu_item(new \core_user\output\user_action_menu\link($url, $title));
+            return;
+        }
+        // Moodle 5.2 and older.
+        $hook->add_navitem((object) [
+            'itemtype' => 'link',
+            'url' => $url,
+            'title' => $title,
+            'titleidentifier' => 'elevatepage,local_activeguard',
+        ]);
     }
 
     /**

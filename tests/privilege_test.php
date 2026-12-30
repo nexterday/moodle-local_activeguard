@@ -184,6 +184,29 @@ final class privilege_test extends \advanced_testcase {
     }
 
     /**
+     * Only people named in config.php find the page in their menu.
+     */
+    public function test_menu(): void {
+        global $CFG, $PAGE;
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $PAGE->set_url('/my/index.php');
+        $urls = static function () use ($user, $CFG, $PAGE): string {
+            if (method_exists(\core\user::class, 'get_user_navigation_info')) {
+                $info = \core\user::get_user_navigation_info($user, $PAGE);
+            } else {
+                require_once($CFG->dirroot . '/user/lib.php');
+                $info = user_get_user_navigation_info($user, $PAGE);
+            }
+            return implode(' ', array_map(static fn($item): string => (string) ($item->url ?? ''), $info->navitems));
+        };
+        $this->assertStringNotContainsString('/local/activeguard/elevate.php', $urls());
+        $CFG->config_php_settings['local_activeguard_elevatable'] = $user->id;
+        $this->assertStringContainsString('/local/activeguard/elevate.php', $urls());
+        $this->assertDebuggingNotCalled();
+    }
+
+    /**
      * The page shows the own times, or those of everybody.
      */
     public function test_page(): void {

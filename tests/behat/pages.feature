@@ -55,7 +55,7 @@ Feature: Health check and security log
     Given I log in as "admin"
     And I navigate to "Security > Active Guard: controls" in site administration
     When I press "Choose: Balanced"
-    Then I should see "Changes saved"
+    Then I should see "these controls cannot act yet: Approved administrators only"
     And the field "Protection in the browser" matches value "Enforce"
     And the field "Internal network" matches value "Observe"
     When I set the field "Internal network" to "Off"
@@ -63,7 +63,7 @@ Feature: Health check and security log
     Then I should see "Changes saved"
     And I should see "Single controls were changed"
     When I press "Choose: Emergency lockdown"
-    Then I should see "these controls cannot act yet: Only through the proxy"
+    Then I should see "these controls cannot act yet: Only through the proxy, Approved administrators only"
     And the field "Close the entrance" matches value "Enforce"
     When I press "End the lockdown"
     Then the field "Internal network" matches value "Off"
