@@ -47,19 +47,19 @@
     <form class="local-activeguard-filter" method="get" action="{{action}}">
         <div>
             <label for="local-activeguard-level">{{#str}} severity, local_activeguard {{/str}}</label>
-            <select class="form-select custom-select" id="local-activeguard-level" name="level">
+            <select class="form-control form-select" id="local-activeguard-level" name="level">
                 {{#levels}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/levels}}
             </select>
         </div>
         <div>
             <label for="local-activeguard-days">{{#str}} period, local_activeguard {{/str}}</label>
-            <select class="form-select custom-select" id="local-activeguard-days" name="days">
+            <select class="form-control form-select" id="local-activeguard-days" name="days">
                 {{#periods}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/periods}}
             </select>
         </div>
         <div>
             <label for="local-activeguard-type">{{#str}} whathappened, local_activeguard {{/str}}</label>
-            <select class="form-select custom-select" id="local-activeguard-type" name="type">
+            <select class="form-control form-select" id="local-activeguard-type" name="type">
                 <option value="">{{#str}} everything, local_activeguard {{/str}}</option>
                 {{#types}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/types}}
             </select>

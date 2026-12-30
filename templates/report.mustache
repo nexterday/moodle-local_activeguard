@@ -38,7 +38,7 @@
     <form method="get" action="{{action}}" class="local-activeguard-filter mb-3 d-print-none">
         <div>
             <label for="local-activeguard-days">{{#str}} report_period, local_activeguard {{/str}}</label>
-            <select class="form-select custom-select" id="local-activeguard-days" name="days">
+            <select class="form-control form-select" id="local-activeguard-days" name="days">
                 {{#periods}}<option value="{{days}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/periods}}
             </select>
         </div>
