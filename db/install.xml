@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/activeguard/db" VERSION="2026123000" COMMENT="XMLDB file for Moodle local/activeguard"
+<XMLDB PATH="local/activeguard/db" VERSION="2026123002" COMMENT="XMLDB file for Moodle local/activeguard"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -29,7 +29,8 @@
         <INDEX NAME="actorid" UNIQUE="false" FIELDS="actorid"/>
         <INDEX NAME="targetid" UNIQUE="false" FIELDS="targetid"/>
         <INDEX NAME="severity_time" UNIQUE="false" FIELDS="severity, timecreated"/>
-        <INDEX NAME="timecreated" UNIQUE="false" FIELDS="timecreated"/>
+        <INDEX NAME="time_severity" UNIQUE="false" FIELDS="timecreated, severity"/>
+        <INDEX NAME="eventtype_time" UNIQUE="false" FIELDS="eventtype, timecreated"/>
       </INDEXES>
     </TABLE>
   </TABLES>

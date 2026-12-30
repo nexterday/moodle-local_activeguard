@@ -16,11 +16,13 @@
 
 namespace local_activeguard\output;
 
-use local_activeguard\local\ledger\ledger;
+use local_activeguard\local\ledger\filter;
+use local_activeguard\local\ledger\names;
+use local_activeguard\local\ledger\reader;
 use local_activeguard\local\severity;
 
 /**
- * Data for the page with the security log.
+ * A page of the security log.
  *
  * @package    local_activeguard
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -28,9 +30,6 @@ use local_activeguard\local\severity;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class ledger_page implements \renderable, \templatable {
-    /** @var int Entries on one page. */
-    private const PERPAGE = 50;
-
     /** @var string[] Style of the label of each severity. */
     private const LEVELS = [
         severity::INFO => 'info',
@@ -38,24 +37,29 @@ class ledger_page implements \renderable, \templatable {
         severity::CRITICAL => 'act',
     ];
 
-    /** @var string[] Full names by user id. */
-    private array $names = [];
-
-    /** @var string[] Short names of roles by id. */
-    private array $roles = [];
-
     /**
      * Prepares the page.
      *
-     * @param int $severity only entries of this severity, -1 for all
-     * @param int $page
+     * @param filter $filter
+     * @param int $before show entries before this id, 0 for the newest
      */
     public function __construct(
-        /** @var int Only entries of this severity, -1 for all. */
-        private int $severity,
-        /** @var int Number of the page. */
-        private int $page
+        /** @var filter What to show. */
+        private filter $filter,
+        /** @var int Where the page starts. */
+        private int $before
     ) {
+    }
+
+    /**
+     * Address of the log with other choices.
+     *
+     * @param array $changes
+     * @return string
+     */
+    private function url(array $changes = []): string {
+        $params = array_filter($changes + $this->filter->params(), static fn(mixed $value): bool => $value !== null);
+        return (new \moodle_url('/local/activeguard/ledger.php', $params))->out(false);
     }
 
     /**
@@ -65,91 +69,98 @@ class ledger_page implements \renderable, \templatable {
      * @return array
      */
     public function export_for_template(\renderer_base $output): array {
-        global $DB;
-        $options = severity::options();
-        $filter = isset($options[$this->severity]) ? ['severity' => $this->severity] : [];
-        $total = $DB->count_records(ledger::TABLE, $filter);
-        $rows = $DB->get_records(ledger::TABLE, $filter, 'id DESC', '*', $this->page * self::PERPAGE, self::PERPAGE);
-        $this->load_names($rows);
-
-        $url = new \moodle_url('/local/activeguard/ledger.php', $filter);
-        $select = new \single_select(
-            new \moodle_url('/local/activeguard/ledger.php'),
-            'severity',
-            [-1 => get_string('all')] + $options,
-            $filter['severity'] ?? -1,
-            null
-        );
-        $select->set_label(get_string('severity', 'local_activeguard'));
+        [$lines, $next] = reader::page($this->filter, $this->before);
+        $names = new names(array_column($lines, 'row'));
+        $days = [];
+        foreach ($lines as $line) {
+            $day = userdate($line->row->timecreated, get_string('strftimedaydate', 'langconfig'));
+            $days[$day] ??= ['day' => $day, 'lines' => []];
+            $days[$day]['lines'][] = $this->export_line($line, $names);
+        }
+        $params = $this->filter->params();
         return [
-            'filter' => $output->render($select),
-            'paging' => $output->render(new \paging_bar($total, $this->page, self::PERPAGE, $url)),
-            'hasrows' => (bool) $rows,
-            'rows' => array_values(array_map(fn(\stdClass $row): array => $this->export_row($row), $rows)),
+            'action' => (new \moodle_url('/local/activeguard/ledger.php'))->out(false),
+            'levels' => $this->options('level', ['attention', 'critical', 'all'], $this->filter->level),
+            'periods' => $this->options('days', [1, 7, 30, 90, 0], $this->filter->days),
+            'types' => $this->types(),
+            'person' => $this->filter->person,
+            'entry' => $this->filter->entry ?: '',
+            'toowide' => $this->filter->is_too_wide(),
+            'group' => $this->filter->hour ? userdate($this->filter->hour) : null,
+            'isfiltered' => (bool) $params,
+            'reseturl' => (new \moodle_url('/local/activeguard/ledger.php'))->out(false),
+            'days' => array_values($days),
+            'hasrows' => (bool) $lines,
+            'newesturl' => $this->before ? $this->url() : null,
+            'olderurl' => $next ? $this->url(['before' => $next]) : null,
+            'exportparams' => array_map(
+                static fn(string $name, mixed $value): array => ['name' => $name, 'value' => $value],
+                array_keys($params),
+                $params
+            ),
+            'sesskey' => sesskey(),
         ];
     }
 
     /**
-     * Prepares one entry.
+     * Choices of a menu.
      *
-     * @param \stdClass $row
+     * @param string $name
+     * @param array $values
+     * @param mixed $chosen
+     * @return array[]
+     */
+    private function options(string $name, array $values, mixed $chosen): array {
+        return array_map(static fn(mixed $value): array => [
+            'value' => $value,
+            'text' => get_string("filter_{$name}_$value", 'local_activeguard'),
+            'selected' => $value === $chosen,
+        ], $values);
+    }
+
+    /**
+     * Kinds of events in the order of their names.
+     *
+     * @return array[]
+     */
+    private function types(): array {
+        $types = array_map(fn(string $type): array => [
+            'value' => $type,
+            'text' => get_string('event_' . $type, 'local_activeguard'),
+            'selected' => $type === $this->filter->type,
+        ], filter::types());
+        \core_collator::asort_array_of_arrays_by_key($types, 'text');
+        return array_values($types);
+    }
+
+    /**
+     * Prepares one line. It stands for several entries if somebody did the same again and again.
+     *
+     * @param \stdClass $line
+     * @param names $names
      * @return array
      */
-    private function export_row(\stdClass $row): array {
+    private function export_line(\stdClass $line, names $names): array {
+        $row = $line->row;
+        $many = $line->count > 1;
+        $targets = array_keys(array_filter($line->targets, static fn(int $id): bool => $id !== 0, ARRAY_FILTER_USE_KEY));
+        $group = [
+            'level' => 'all', 'type' => $row->eventtype, 'actorid' => (int) $row->actorid, 'person' => null,
+            'hour' => intdiv((int) $row->timecreated, HOURSECS) * HOURSECS,
+        ];
         return [
             'seq' => $row->seq,
-            'time' => userdate($row->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
+            'many' => $many,
+            'count' => $line->count,
+            'groupurl' => $many ? $this->url($group) : null,
+            'time' => userdate($row->timecreated, get_string('strftimetime', 'langconfig')),
             'severity' => severity::options()[$row->severity],
             'level' => self::LEVELS[$row->severity],
             'event' => get_string('event_' . $row->eventtype, 'local_activeguard'),
-            'details' => $row->erased ? get_string('erased', 'local_activeguard') : $this->details($row),
-            'actor' => $row->actorid ? $this->name((int) $row->actorid) : get_string('system', 'local_activeguard'),
-            'target' => $row->targetid ? $this->name((int) $row->targetid) : '',
+            'details' => $many ? '' : $names->details($row),
+            'actor' => $names->actor($row),
+            'target' => count($targets) === 1 ? $names->person($targets[0]) : '',
+            'targets' => count($targets) > 1 ? count($targets) : null,
         ];
-    }
-
-    /**
-     * Describes in a few words what happened.
-     *
-     * @param \stdClass $row
-     * @return string plain text
-     */
-    private function details(\stdClass $row): string {
-        $data = json_decode((string) $row->payloadjson, true) ?: [];
-        return match ($row->eventtype) {
-            'setting_changed' => ($data['plugin'] ?? '') . ' / ' . ($data['name'] ?? ''),
-            'role_assigned', 'role_unassigned' => $this->roles[$data['roleid'] ?? 0] ?? '',
-            'entries_erased' => get_string('entries', 'local_activeguard', count($data['seqs'] ?? [])),
-            'entries_pruned' => get_string('upto', 'local_activeguard', $data['upto'] ?? 0),
-            default => '',
-        };
-    }
-
-    /**
-     * Loads all names with one query each.
-     *
-     * @param \stdClass[] $rows
-     */
-    private function load_names(array $rows): void {
-        global $DB;
-        $ids = [];
-        foreach ($rows as $row) {
-            array_push($ids, (int) $row->actorid, (int) $row->targetid);
-        }
-        $fields = 'id, ' . implode(', ', \core_user\fields::get_name_fields());
-        foreach ($DB->get_records_list('user', 'id', array_unique(array_filter($ids)), '', $fields) as $user) {
-            $this->names[(int) $user->id] = fullname($user);
-        }
-        $this->roles = $DB->get_records_menu('role', null, '', 'id, shortname');
-    }
-
-    /**
-     * Name of a person as plain text.
-     *
-     * @param int $userid
-     * @return string
-     */
-    private function name(int $userid): string {
-        return $this->names[$userid] ?? get_string('unknownuser', 'local_activeguard', $userid);
     }
 }

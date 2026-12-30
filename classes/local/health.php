@@ -40,6 +40,9 @@ class health {
         result::OK => 'fine',
     ];
 
+    /** @var string[] Checks that open pages of the site itself. If that hangs, only the task has to wait for it. */
+    private const SLOW = ['core_publicpaths'];
+
     /**
      * The checks of this plugin.
      *
@@ -60,18 +63,38 @@ class health {
     }
 
     /**
-     * Runs all security checks of the site, the most urgent first.
+     * Runs all security checks of the site, the most urgent first. Of the slow ones it takes the last result.
      *
-     * @return array[] each with level, name, summary, details, url and linktext
+     * @return array[] each with level, name, summary and url
      */
     public static function run(): array {
+        $stored = json_decode((string) get_config('local_activeguard', 'slowchecks'), true) ?: [];
         $rows = [];
         foreach (\core\check\manager::get_security_checks() as $check) {
-            $rows[] = self::run_one($check);
+            $ref = $check->get_ref();
+            if (!in_array($ref, self::SLOW, true)) {
+                $rows[] = self::run_one($check);
+                continue;
+            }
+            $row = $stored[$ref] ?? ['level' => 'info', 'summary' => get_string('checklater', 'local_activeguard'), 'url' => null];
+            $rows[] = ['name' => $check->get_name()] + $row;
         }
         $order = ['act' => 0, 'look' => 1, 'info' => 2, 'fine' => 3];
         usort($rows, static fn(array $a, array $b): int => $order[$a['level']] <=> $order[$b['level']]);
         return $rows;
+    }
+
+    /**
+     * Runs the slow checks and stores their results.
+     */
+    public static function run_slow(): void {
+        $results = [];
+        foreach (\core\check\manager::get_security_checks() as $check) {
+            if (in_array($check->get_ref(), self::SLOW, true)) {
+                $results[$check->get_ref()] = self::run_one($check);
+            }
+        }
+        set_config('slowchecks', json_encode($results), 'local_activeguard');
     }
 
     /**
@@ -81,6 +104,9 @@ class health {
      * @return array
      */
     private static function run_one(check $check): array {
+        global $CFG;
+        // Some checks of Moodle use it without loading it.
+        require_once($CFG->libdir . '/filelib.php');
         try {
             $result = $check->get_result();
             $level = self::LEVELS[$result->get_status()] ?? 'look';

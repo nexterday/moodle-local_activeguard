@@ -24,14 +24,21 @@ Feature: Health check and security log
       | user | role    | contextlevel | reference |
       | sara | auditor | System       |           |
     When I log in as "admin"
-    And I navigate to "Security > Active Guard: health check" in site administration
+    And I navigate to "Security > Active Guard: dashboard" in site administration
     Then I should see "Emergency switch"
     And I should see "Password guessing"
     And I should not see "This check could not be run"
-    When I click on "Open the security log" "link"
+    And I should see "What to do next"
+    When I click on "Warning or critical, last 24 hours" "link"
     Then I should see "Role given for the whole site"
     And I should see "auditor"
     And I should see "Sara Example"
+    When I set the field "Name of a person" to "Nobody"
+    And I press "Show entries"
+    Then I should see "There are no entries for this choice"
+    When I set the field "Name of a person" to "Sara"
+    And I press "Show entries"
+    Then I should see "About: Sara Example"
     When I navigate to "Plugins > Local plugins > Active Guard" in site administration
     Then I should see "Record security events"
 
@@ -42,7 +49,7 @@ Feature: Health check and security log
     When I log in as "sara"
     And I visit "/local/activeguard/status.php"
     Then I should see "Emergency switch"
-    And I should not see "Open the security log"
+    And I should not see "Critical, last 24 hours"
 
   @javascript @accessibility
   Scenario: Both pages can be read by everybody

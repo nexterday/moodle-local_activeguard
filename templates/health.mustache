@@ -1,5 +1,5 @@
 {{!
-    This file is part of Moodle - https:moodle.org/
+    This file is part of Moodle - https://moodle.org/
 
     Moodle is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -12,51 +12,72 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with Moodle.  If not, see <https:www.gnu.org/licenses/>.
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
     @template local_activeguard/health
 
-    The state of the site in plain words.
+    The dashboard: the state of the site in plain words.
 
     Example context (json):
     {
         "headline": "Some things need your attention.",
         "alert": "warning",
-        "act": 0,
-        "look": 1,
-        "fine": 1,
-        "ledgerurl": "https://example.org/local/activeguard/ledger.php",
-        "rows": [
+        "next": {"name": "Second factor"},
+        "tiles": [
+            {"name": "Critical, last 24 hours", "figure": 2, "note": "Last 7 days: 3", "style": "act", "url": "https://example.org/"}
+        ],
+        "chart": "",
+        "hasopen": true,
+        "open": [
             {"level": "look", "label": "Needs attention", "name": "Second factor", "summary": "A password is enough.",
-             "url": "https://example.org/admin/settings.php"},
-            {"level": "fine", "label": "Protected", "name": "Security log", "summary": "Complete.", "url": null}
-        ]
+             "url": "https://example.org/admin/settings.php"}
+        ],
+        "morecount": 0,
+        "more": [],
+        "donecount": 1,
+        "done": [{"level": "fine", "label": "Protected", "name": "Security log", "summary": "Complete.", "url": null}],
+        "time": "14:05",
+        "refreshurl": "https://example.org/local/activeguard/status.php"
     }
 }}
 <div class="local-activeguard-health">
     <div class="alert alert-{{alert}}">
-        <p class="h5 mb-1">{{headline}}</p>
-        <p class="mb-0">{{#str}} counts, local_activeguard, {"act": {{act}}, "look": {{look}}, "fine": {{fine}}} {{/str}}</p>
+        <p class="h5 mb-0">{{headline}}</p>
+        {{#next}}<p class="mb-0 mt-1">{{#str}} nextstep, local_activeguard, {{name}} {{/str}}</p>{{/next}}
     </div>
-    <p>{{#str}} healthintro, local_activeguard {{/str}}</p>
-    {{#ledgerurl}}
-        <p><a class="btn btn-secondary" href="{{ledgerurl}}">{{#str}} openledger, local_activeguard {{/str}}</a></p>
-    {{/ledgerurl}}
-    <ul class="list-group">
-        {{#rows}}
-            <li class="list-group-item local-activeguard-row">
-                <span class="local-activeguard-level"><span class="badge local-activeguard-{{level}}">{{label}}</span></span>
-                <div class="local-activeguard-text">
-                    <strong>{{name}}</strong>
-                    <div>{{{summary}}}</div>
-                </div>
-                {{#url}}
-                    <a class="btn btn-secondary btn-sm" href="{{url}}" aria-label="{{#str}} solvename, local_activeguard, {{name}} {{/str}}">
-                        {{#str}} solve, local_activeguard {{/str}}
-                    </a>
-                {{/url}}
+    <ul class="local-activeguard-tiles list-unstyled">
+        {{#tiles}}
+            <li class="local-activeguard-tile local-activeguard-tile-{{style}}">
+                <span class="local-activeguard-figure">{{figure}}</span>
+                {{#url}}<a class="local-activeguard-tilelink" href="{{url}}">{{name}}</a>{{/url}}
+                {{^url}}<span>{{name}}</span>{{/url}}
+                <small>{{note}}</small>
             </li>
-        {{/rows}}
+        {{/tiles}}
     </ul>
+    {{#chart}}
+        <h3 class="h5">{{#str}} chart, local_activeguard {{/str}}</h3>
+        <div class="local-activeguard-chart mb-4">{{{chart}}}</div>
+    {{/chart}}
+    <h3 class="h5">{{#str}} todo, local_activeguard {{/str}}</h3>
+    {{#open}}{{> local_activeguard/health_row }}{{/open}}
+    {{^hasopen}}<p>{{#str}} nothingtodo, local_activeguard {{/str}}</p>{{/hasopen}}
+    {{#morecount}}
+        <details class="local-activeguard-fold">
+            <summary>{{#str}} showmore, local_activeguard, {{morecount}} {{/str}}</summary>
+            {{#more}}{{> local_activeguard/health_row }}{{/more}}
+        </details>
+    {{/morecount}}
+    {{#donecount}}
+        <details class="local-activeguard-fold">
+            <summary>{{#str}} showdone, local_activeguard, {{donecount}} {{/str}}</summary>
+            {{#done}}{{> local_activeguard/health_row }}{{/done}}
+        </details>
+    {{/donecount}}
+    <p class="mt-3">
+        {{#str}} healthintro, local_activeguard {{/str}}
+        {{#str}} asof, local_activeguard, {{time}} {{/str}}
+        <a href="{{refreshurl}}">{{#str}} refresh, local_activeguard {{/str}}</a>
+    </p>
 </div>

@@ -7,6 +7,14 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.2.0 - Unreleased
+
+- Dashboard with figures, a chart of 30 days and at most five things to do next. The rest opens on demand.
+- The log starts with warnings and critical entries of the last week. Filters for severity, period, kind, person and number.
+- The same thing done again and again takes one line with a count.
+- Download of the filtered log as CSV.
+- Checks that open pages of the site run in the background.
+
 ## 0.1.0 - Unreleased
 
 First version. It watches and records, and does not block anything yet.

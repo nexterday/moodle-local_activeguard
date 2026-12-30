@@ -1,5 +1,5 @@
 {{!
-    This file is part of Moodle - https:moodle.org/
+    This file is part of Moodle - https://moodle.org/
 
     Moodle is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -12,7 +12,7 @@
     GNU General Public License for more details.
 
     You should have received a copy of the GNU General Public License
-    along with Moodle.  If not, see <https:www.gnu.org/licenses/>.
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
     @template local_activeguard/ledger
@@ -21,48 +21,98 @@
 
     Example context (json):
     {
-        "filter": "",
-        "paging": "",
+        "action": "https://example.org/local/activeguard/ledger.php",
+        "levels": [{"value": "all", "text": "All", "selected": true}],
+        "periods": [{"value": 7, "text": "Last 7 days", "selected": true}],
+        "types": [{"value": "admin_added", "text": "Site administrator added", "selected": false}],
+        "person": "",
+        "entry": "",
+        "toowide": false,
+        "group": null,
+        "isfiltered": true,
+        "reseturl": "https://example.org/local/activeguard/ledger.php",
         "hasrows": true,
-        "rows": [
-            {"seq": 12, "time": "30/12/26, 14:05", "severity": "Critical", "level": "act", "event": "Security setting changed",
-             "details": "core / auth", "actor": "Sara Example", "target": ""}
-        ]
+        "days": [{"day": "Wednesday, 30 December 2026", "lines": [
+            {"seq": 12, "many": false, "count": 1, "groupurl": null, "time": "14:05", "severity": "Critical", "level": "act",
+             "event": "Security setting changed", "details": "core / auth", "actor": "Sara Example", "target": "", "targets": null}
+        ]}],
+        "newesturl": null,
+        "olderurl": "https://example.org/local/activeguard/ledger.php?before=7",
+        "exportparams": [{"name": "level", "value": "all"}],
+        "sesskey": "abc"
     }
 }}
 <div class="local-activeguard-ledger">
     <p>{{#str}} ledgerintro, local_activeguard {{/str}}</p>
-    <div class="mb-3">{{{filter}}}</div>
-    {{#hasrows}}
-        <div class="table-responsive position-relative">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th scope="col">{{#str}} number, local_activeguard {{/str}}</th>
-                        <th scope="col">{{#str}} time {{/str}}</th>
-                        <th scope="col">{{#str}} severity, local_activeguard {{/str}}</th>
-                        <th scope="col">{{#str}} whathappened, local_activeguard {{/str}}</th>
-                        <th scope="col">{{#str}} actor, local_activeguard {{/str}}</th>
-                        <th scope="col">{{#str}} target, local_activeguard {{/str}}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#rows}}
-                        <tr>
-                            <td>{{#seq}}{{seq}}{{/seq}}{{^seq}}{{#str}} waiting, local_activeguard {{/str}}{{/seq}}</td>
-                            <td>{{time}}</td>
-                            <td><span class="badge local-activeguard-{{level}}">{{severity}}</span></td>
-                            <td class="local-activeguard-wide">{{event}}{{#details}}<div>{{details}}</div>{{/details}}</td>
-                            <td>{{actor}}</td>
-                            <td>{{target}}</td>
-                        </tr>
-                    {{/rows}}
-                </tbody>
-            </table>
+    <form class="local-activeguard-filter" method="get" action="{{action}}">
+        <div>
+            <label for="local-activeguard-level">{{#str}} severity, local_activeguard {{/str}}</label>
+            <select class="form-select custom-select" id="local-activeguard-level" name="level">
+                {{#levels}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/levels}}
+            </select>
         </div>
-    {{/hasrows}}
-    {{^hasrows}}
-        <p>{{#str}} noentries, local_activeguard {{/str}}</p>
-    {{/hasrows}}
-    {{{paging}}}
+        <div>
+            <label for="local-activeguard-days">{{#str}} period, local_activeguard {{/str}}</label>
+            <select class="form-select custom-select" id="local-activeguard-days" name="days">
+                {{#periods}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/periods}}
+            </select>
+        </div>
+        <div>
+            <label for="local-activeguard-type">{{#str}} whathappened, local_activeguard {{/str}}</label>
+            <select class="form-select custom-select" id="local-activeguard-type" name="type">
+                <option value="">{{#str}} everything, local_activeguard {{/str}}</option>
+                {{#types}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/types}}
+            </select>
+        </div>
+        <div>
+            <label for="local-activeguard-person">{{#str}} person, local_activeguard {{/str}}</label>
+            <input class="form-control" type="text" id="local-activeguard-person" name="person" value="{{person}}" maxlength="100">
+        </div>
+        <div>
+            <label for="local-activeguard-entry">{{#str}} number, local_activeguard {{/str}}</label>
+            <input class="form-control" type="number" min="1" id="local-activeguard-entry" name="entry" value="{{entry}}">
+        </div>
+        <button class="btn btn-primary" type="submit">{{#str}} show, local_activeguard {{/str}}</button>
+        {{#isfiltered}}<a class="btn btn-link" href="{{reseturl}}">{{#str}} reset, local_activeguard {{/str}}</a>{{/isfiltered}}
+    </form>
+    {{#toowide}}<div class="alert alert-info">{{#str}} toowide, local_activeguard {{/str}}</div>{{/toowide}}
+    {{#group}}<p>{{#str}} ingroup, local_activeguard, {{group}} {{/str}}</p>{{/group}}
+    {{#days}}
+        <h3 class="h5 mt-4">{{day}}</h3>
+        <ul class="list-unstyled mb-0">
+            {{#lines}}
+                <li class="local-activeguard-row">
+                    <span class="local-activeguard-level"><span class="badge local-activeguard-{{level}}">{{severity}}</span></span>
+                    <div class="local-activeguard-text">
+                        <strong>{{event}}</strong>{{#details}}: {{details}}{{/details}}
+                        <div>
+                            {{#str}} by, local_activeguard, {{actor}} {{/str}}
+                            {{#target}}&middot; {{#str}} about, local_activeguard, {{target}} {{/str}}{{/target}}
+                            {{#targets}}&middot; {{#str}} aboutpeople, local_activeguard, {{targets}} {{/str}}{{/targets}}
+                        </div>
+                    </div>
+                    <div class="local-activeguard-when">
+                        <span>{{time}}</span>
+                        {{#many}}<a href="{{groupurl}}">{{#str}} times, local_activeguard, {{count}} {{/str}}</a>{{/many}}
+                        {{^many}}
+                            {{#seq}}<small>{{#str}} entrynumber, local_activeguard, {{seq}} {{/str}}</small>{{/seq}}
+                            {{^seq}}<small>{{#str}} waiting, local_activeguard {{/str}}</small>{{/seq}}
+                        {{/many}}
+                    </div>
+                </li>
+            {{/lines}}
+        </ul>
+    {{/days}}
+    {{^hasrows}}<p class="mt-4">{{#str}} noentries, local_activeguard {{/str}}</p>{{/hasrows}}
+    <div class="local-activeguard-foot">
+        {{#newesturl}}<a class="btn btn-secondary" href="{{newesturl}}">{{#str}} newest, local_activeguard {{/str}}</a>{{/newesturl}}
+        {{#olderurl}}<a class="btn btn-secondary" href="{{olderurl}}">{{#str}} older, local_activeguard {{/str}}</a>{{/olderurl}}
+        {{#hasrows}}
+            <form method="post" action="export.php">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                {{#exportparams}}<input type="hidden" name="{{name}}" value="{{value}}">{{/exportparams}}
+                <button class="btn btn-secondary" type="submit">{{#str}} download, local_activeguard {{/str}}</button>
+            </form>
+        {{/hasrows}}
+    </div>
 </div>

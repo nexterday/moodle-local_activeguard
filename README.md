@@ -18,9 +18,9 @@ changes that matter for security.
 
 ## Features
 
-### Health check
+### Dashboard
 
-*Site administration > Security > Active Guard: health check* lists the security checks of Moodle together with these, the
+*Site administration > Security > Active Guard: dashboard* lists the security checks of Moodle together with these, the
 most urgent first:
 
 | Check | What it looks at |
@@ -73,7 +73,7 @@ file in the data folder of the site.
 $CFG->local_activeguard_bypass = true;
 ```
 
-With this line in `config.php` the plugin records nothing. The health check shows it in red until the line is gone.
+With this line in `config.php` the plugin records nothing. The dashboard shows it in red until the line is gone.
 
 ## Checking the log on the server
 
@@ -91,7 +91,7 @@ No role has these capabilities by default, so only site administrators see the p
 
 | Capability | Allows |
 |---|---|
-| `local/activeguard:viewhealth` | Open the health check, which shows where the site is weak |
+| `local/activeguard:viewhealth` | Open the dashboard, which shows where the site is weak |
 | `local/activeguard:viewledger` | Open the security log with names |
 
 ## Privacy

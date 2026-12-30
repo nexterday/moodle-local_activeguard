@@ -18,6 +18,7 @@ namespace local_activeguard;
 
 use core\check\result;
 use local_activeguard\local\health;
+use local_activeguard\local\ledger\filter;
 use local_activeguard\local\ledger\ledger;
 use local_activeguard\local\severity;
 
@@ -197,15 +198,15 @@ final class health_test extends \advanced_testcase {
             ledger::append($type);
         }
         $output = $PAGE->get_renderer('core');
-        $data = (new output\ledger_page(-1, 0))->export_for_template($output);
-        $this->assertCount(7, $data['rows']);
+        $data = (new output\ledger_page(new filter('all'), 0))->export_for_template($output);
+        $this->assertCount(7, $data['days'][0]['lines']);
         $html = $output->render_from_template('local_activeguard/ledger', $data);
         $this->assertStringContainsString('&lt;b&gt;Ann&lt;/b&gt; Q &amp; A', $html);
         $this->assertStringNotContainsString('<b>Ann', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
         $this->assertStringContainsString('Deleted user (999999)', $html);
-        $data = (new output\ledger_page(severity::CRITICAL, 0))->export_for_template($output);
-        $this->assertCount(1, $data['rows']);
+        $data = (new output\ledger_page(new filter('critical'), 0))->export_for_template($output);
+        $this->assertCount(1, $data['days'][0]['lines']);
         $this->assertDebuggingNotCalled();
     }
 }

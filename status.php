@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Shows in plain words how well the site is protected.
+ * The dashboard: shows in plain words how well the site is protected.
  *
  * @package    local_activeguard
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -28,6 +28,12 @@ require_once($CFG->libdir . '/adminlib.php');
 
 admin_externalpage_setup('local_activeguard_health');
 require_capability('local/activeguard:viewhealth', context_system::instance());
+
+if (optional_param('refresh', 0, PARAM_BOOL)) {
+    require_sesskey();
+    \local_activeguard\local\dashboard::refresh();
+    redirect($PAGE->url);
+}
 
 $health = new \local_activeguard\output\health_page();
 echo $OUTPUT->header();

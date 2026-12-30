@@ -26,13 +26,13 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-$severity = optional_param('severity', -1, PARAM_INT);
-$page = max(0, optional_param('page', 0, PARAM_INT));
+$filter = \local_activeguard\local\ledger\filter::from_request();
+$before = max(0, optional_param('before', 0, PARAM_INT));
 
-admin_externalpage_setup('local_activeguard_ledger', '', ['severity' => $severity]);
+admin_externalpage_setup('local_activeguard_ledger', '', $filter->params());
 require_capability('local/activeguard:viewledger', context_system::instance());
 
-$ledger = new \local_activeguard\output\ledger_page($severity, $page);
+$ledger = new \local_activeguard\output\ledger_page($filter, $before);
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('ledgerpage', 'local_activeguard'));
 echo $OUTPUT->render_from_template('local_activeguard/ledger', $ledger->export_for_template($OUTPUT));

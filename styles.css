@@ -1,12 +1,14 @@
-.list-group-item.local-activeguard-row {
+.local-activeguard-row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 0.5rem 1rem;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.35);
 }
 
 .local-activeguard-level {
-    flex: 0 0 9rem;
+    flex: 0 0 8rem;
 }
 
 .local-activeguard-text {
@@ -15,8 +17,92 @@
     overflow-wrap: break-word;
 }
 
-.local-activeguard-wide {
-    min-width: 14rem;
+.local-activeguard-when {
+    display: flex;
+    flex: 0 0 9rem;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+}
+
+.local-activeguard-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.local-activeguard-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-left-width: 0.3rem;
+    border-radius: 0.5rem;
+}
+
+.local-activeguard-tile-act {
+    border-left-color: #b02a37;
+}
+
+.local-activeguard-tile-look {
+    border-left-color: #d39e00;
+}
+
+.local-activeguard-tile-fine {
+    border-left-color: #146c43;
+}
+
+.local-activeguard-figure {
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.local-activeguard-tilelink::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    content: "";
+}
+
+.local-activeguard-chart .chart-area .chart-image {
+    position: relative;
+    width: 100%;
+    max-width: 60rem;
+    height: 18rem;
+}
+
+.local-activeguard-fold {
+    margin-top: 0.75rem;
+}
+
+.local-activeguard-fold > summary {
+    padding: 0.25rem 0;
+}
+
+.local-activeguard-filter,
+.local-activeguard-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.local-activeguard-filter > div {
+    flex: 1 1 10rem;
+    max-width: 18rem;
+}
+
+.local-activeguard-filter select,
+.local-activeguard-filter input {
+    width: 100%;
+}
+
+.local-activeguard-foot {
+    margin-top: 1.5rem;
 }
 
 .badge.local-activeguard-act {
@@ -37,4 +123,20 @@
 .badge.local-activeguard-fine {
     background-color: #146c43;
     color: #fff;
+}
+
+@media (max-width: 767.98px) {
+    .local-activeguard-level {
+        flex: 0 0 auto;
+    }
+
+    .local-activeguard-when {
+        flex: 1 1 auto;
+        align-items: baseline;
+    }
+
+    .local-activeguard-ledger .local-activeguard-text {
+        flex-basis: 100%;
+        order: 1;
+    }
 }

@@ -38,8 +38,8 @@ under TP-20 to TP-26.
 
 ## Smoke test
 
-- [ ] TP-01 *Site administration > Security* lists the health check and the security log
-- [ ] TP-02 The health check opens without a PHP message, and entries that need attention come first
+- [ ] TP-01 *Site administration > Security* lists the dashboard and the security log
+- [ ] TP-02 The dashboard opens without a PHP message, and entries that need attention come first
 - [ ] TP-03 "Open page" at "Password guessing" leads to the page with the lockout threshold
 - [ ] TP-04 The log is empty right after the installation
 - [ ] TP-05 Making `tom` a site administrator gives a critical entry "Site administrator added" about him
@@ -54,7 +54,17 @@ under TP-20 to TP-26.
 - [ ] TP-12 Use "Log in as" for `tom`. The entry names `admin` and `tom`.
 - [ ] TP-13 Create a web service token for `tom`. The entry does not contain the token.
 - [ ] TP-14 Make `ann` an administrator. The log shows `<b>Ann</b> Q & A` as text, neither bold nor with `&amp;`.
-- [ ] TP-15 Switch recording off, change a setting, switch it on. The change in between is missing, and the health check says so while it is off.
+- [ ] TP-15 Switch recording off, change a setting, switch it on. The change in between is missing, and the dashboard says so while it is off.
+
+## Dashboard and long lists
+
+- [ ] TP-60 With more than five open points, five are shown and "Show more" opens the rest. Passed checks are folded.
+- [ ] TP-61 A click on "Critical, last 24 hours" opens the log with exactly that many entries, repeated ones counted.
+- [ ] TP-62 Change *Force users to log in* 20 times within an hour. The log shows one line with "20 times", and it opens all of them.
+- [ ] TP-63 Enter "a" as the name of a person on a site with thousands of people. The page asks for more of the name.
+- [ ] TP-64 Download the filtered log and open it in a spreadsheet. It has the same entries, and a person called `=1+1` stays text.
+- [ ] TP-65 Change a setting that a check looks at and choose "Check again now". The point is gone from the list.
+- [ ] TP-66 "Older entries" down to the first one, on a log with more than 200 lines: nothing is missing or shown twice.
 
 ## Manipulation, each time on a copy of the database
 
@@ -63,20 +73,20 @@ under TP-20 to TP-26.
 - [ ] TP-22 Note the end of the log, delete the last entry. Without `--expect` all is correct, with it the entry is reported.
 - [ ] TP-23 Insert a row with an empty `seq` and run the task "Sign waiting entries". It becomes "Forged entry found in the log".
 - [ ] TP-24 Put a key into `config.php` and change a setting. Older and new entries are correct. Remove the line: the new ones cannot be checked.
-- [ ] TP-25 After TP-20, run the nightly task. It deletes nothing, and the health check shows "Act now".
-- [ ] TP-26 Run the nightly task, delete the last two entries, and run it twice more. The health check shows "Act now" each time.
+- [ ] TP-25 After TP-20, run the nightly task. It deletes nothing, and the dashboard shows "Act now".
+- [ ] TP-26 Run the nightly task, delete the last two entries, and run it twice more. The dashboard shows "Act now" each time.
 
 ## Rights and privacy
 
-- [ ] TP-30 `sara` opens the health check at its address, sees no button to the log, and is refused there.
+- [ ] TP-30 `sara` opens the dashboard at its address, sees no figures of the log, and is refused there.
 - [ ] TP-31 Export the data of `tom` in *Privacy and policies*. The entries do not name `admin`.
 - [ ] TP-32 Delete the data of `tom`. His entries say "Emptied after a data deletion request", and the command still finds everything correct.
 
 ## Failures
 
-- [ ] TP-40 Rename the folder `secret` in the data folder. The health check says that the key cannot be read, and settings can still be saved.
-- [ ] TP-41 Set `$CFG->local_activeguard_bypass = true;`. Nothing is recorded, and the health check shows it.
-- [ ] TP-42 Set a key of 10 characters. The health check says that it is too short, and the stored key is used.
+- [ ] TP-40 Rename the folder `secret` in the data folder. The dashboard says that the key cannot be read, and settings can still be saved.
+- [ ] TP-41 Set `$CFG->local_activeguard_bypass = true;`. Nothing is recorded, and the dashboard shows it.
+- [ ] TP-42 Set a key of 10 characters. The dashboard says that it is too short, and the stored key is used.
 
 ## Appearance
 
@@ -91,6 +101,8 @@ number of entries.
 
 | Figure | Value | Version, setup |
 |---|---|---|
+| Each view of the log with 1,000,000 entries and 100,000 people | 1 to 95 ms | 0.2.0, Moodle 5.3, PHP 8.3, MariaDB 11.4 and PostgreSQL 17 in memory, 30 December 2026 |
+| Figures of the dashboard, the same log | 35 ms, then from the cache for five minutes | the same |
 | Signing 100,000 waiting entries | 22 s | 0.1.0, Moodle 5.3, PHP 8.3, MariaDB 11.4 in memory, 30 December 2026 |
 | Checking 100,000 entries | 1.3 s, 69 MB | the same |
 | 8 processes, 150 entries each | no gap, all signed | the same |
