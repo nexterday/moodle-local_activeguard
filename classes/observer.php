@@ -18,6 +18,9 @@ namespace local_activeguard;
 
 use core\event\base;
 use local_activeguard\local\edge\runtime_settings;
+use local_activeguard\local\identity\anchors;
+use local_activeguard\local\identity\role_quarantine;
+use local_activeguard\local\identity\session_guard;
 use local_activeguard\local\ledger\recorder;
 use local_activeguard\local\severity;
 
@@ -90,6 +93,7 @@ class observer {
     public static function role_assigned(\core\event\role_assigned $event): void {
         if ((int) $event->contextlevel === CONTEXT_SYSTEM) {
             self::record($event, 'role_assigned', severity::WARNING, ['roleid' => (int) $event->objectid]);
+            role_quarantine::check($event);
         }
     }
 
@@ -102,6 +106,24 @@ class observer {
         if ((int) $event->contextlevel === CONTEXT_SYSTEM) {
             self::record($event, 'role_unassigned', severity::INFO, ['roleid' => (int) $event->objectid]);
         }
+    }
+
+    /**
+     * Somebody logged in.
+     *
+     * @param \core\event\user_loggedin $event
+     */
+    public static function logged_in(\core\event\user_loggedin $event): void {
+        session_guard::logged_in((int) $event->userid);
+    }
+
+    /**
+     * An account was changed through Moodle.
+     *
+     * @param base $event
+     */
+    public static function account_changed(base $event): void {
+        anchors::renew((int) $event->relateduserid);
     }
 
     /**

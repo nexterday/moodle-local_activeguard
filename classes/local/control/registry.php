@@ -17,6 +17,9 @@
 namespace local_activeguard\local\control;
 
 use local_activeguard\local\edge\origin;
+use local_activeguard\local\identity\pinned_admins;
+use local_activeguard\local\identity\session_guard;
+use local_activeguard\local\server_config;
 
 /**
  * All controls.
@@ -38,7 +41,7 @@ class registry {
     public static function all(): array {
         if (self::$controls === null) {
             self::$controls = [];
-            foreach (self::edge() as $control) {
+            foreach (array_merge(self::edge(), self::identity()) as $control) {
                 self::$controls[$control->id] = $control;
             }
         }
@@ -62,6 +65,31 @@ class registry {
             new control('network', 'edge', [$observe, $enforce, $enforce]),
             new control('origin', 'edge', [$observe, $enforce, $enforce], static fn(): ?string => origin::obstacle()),
             new control('accounts', 'edge', [$observe, $observe, $enforce]),
+        ];
+    }
+
+    /**
+     * Controls for the accounts of people with many rights.
+     *
+     * @return control[]
+     */
+    private static function identity(): array {
+        [$observe, $enforce] = [policy::OBSERVE, policy::ENFORCE];
+        return [
+            new control('admins', 'identity', [$enforce, $enforce, $enforce], static fn(): ?string => pinned_admins::obstacle()),
+            new control('anchors', 'identity', [$observe, $enforce, $enforce]),
+            new control('fence', 'identity', [$observe, $enforce, $enforce], static function (): ?string {
+                if (!trim((string) get_config('local_activeguard', 'fence_ranges'))) {
+                    return get_string('obstacle_fence', 'local_activeguard');
+                }
+                return server_config::is_command() || session_guard::is_inside()
+                    ? null : get_string('obstacle_fenceself', 'local_activeguard');
+            }),
+            new control('sessions', 'identity', [$observe, $enforce, $enforce]),
+            new control('binding', 'identity', [$enforce, $enforce, $enforce]),
+            new control('email', 'identity', [$enforce, $enforce, $enforce]),
+            new control('roles', 'identity', [$observe, $enforce, $enforce]),
+            new control('services', 'identity', [$observe, $enforce, $enforce]),
         ];
     }
 }

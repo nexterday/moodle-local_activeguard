@@ -25,19 +25,24 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-// All observers wait for the end of a transaction, so nothing is recorded that was rolled back.
-$observers = array_map(
-    static fn(string $event, string $method): array => [
+$observers = [];
+foreach (
+    [
+        '\core\event\config_log_created' => 'config_changed',
+        '\core\event\role_assigned' => 'role_assigned',
+        '\core\event\role_unassigned' => 'role_unassigned',
+        '\core\event\webservice_token_created' => 'token_created',
+        '\core\event\user_loggedinas' => 'logged_in_as',
+        '\core\event\user_loggedin' => 'logged_in',
+        '\core\event\user_updated' => 'account_changed',
+        '\core\event\user_password_updated' => 'account_changed',
+        '\core\event\user_deleted' => 'account_changed',
+    ] as $event => $method
+) {
+    $observers[] = [
         'eventname' => $event,
         'callback' => '\local_activeguard\observer::' . $method,
+        // After the commit, so that nothing is recorded that was rolled back.
         'internal' => false,
-    ],
-    [
-        '\core\event\config_log_created',
-        '\core\event\role_assigned',
-        '\core\event\role_unassigned',
-        '\core\event\webservice_token_created',
-        '\core\event\user_loggedinas',
-    ],
-    ['config_changed', 'role_assigned', 'role_unassigned', 'token_created', 'logged_in_as']
-);
+    ];
+}

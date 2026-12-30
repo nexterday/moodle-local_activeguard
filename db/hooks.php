@@ -32,4 +32,8 @@ $callbacks = [
         // Before other plugins, so that they already see the protected settings.
         'priority' => 900,
     ],
+    [
+        'hook' => \core_user\hook\before_user_updated::class,
+        'callback' => [\local_activeguard\hook_callbacks::class, 'before_user_updated'],
+    ],
 ];

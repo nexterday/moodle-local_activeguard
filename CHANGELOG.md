@@ -7,6 +7,12 @@ This file is part of Moodle - https://moodle.org/
 
 # Changelog
 
+## 0.4.0 - Unreleased
+
+- Controls for the accounts of administrators and people with other far-reaching rights: administrators named in `config.php`, known networks, one session only, stolen sessions, changes of the email address, roles for the whole site, web services.
+- Every hour, a comparison finds login data that was changed directly in the database.
+- Two more checks: approved administrators, and accounts with many rights.
+
 ## 0.3.0 - Unreleased
 
 - Page with all controls. Each can be off, observe or enforce. The profiles Balanced, Strict and Emergency lockdown set them together.

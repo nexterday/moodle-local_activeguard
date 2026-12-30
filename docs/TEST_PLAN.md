@@ -78,6 +78,22 @@ under TP-20 to TP-26.
 - [ ] TP-77 Choose "Emergency lockdown" on a site with self registration. "Create new account" is gone. After "End the lockdown" it is back, and all modes are as before.
 - [ ] TP-78 After TP-20, `php local/activeguard/cli/restart_ledger.php --file=<full path>`. The file has all entries, the log begins with "New log started", and the command for checking finds no fault.
 
+## Accounts of people with many rights
+
+Test users: the administrator `admin`, a second administrator `second`, `manager` with the role Manager for the whole site, `teacher` in one course. Two browsers, and a way to use another network, such as a phone.
+
+- [ ] TP-80 Name only `admin` in `$CFG->local_activeguard_pinned_admins` and enforce "Approved administrators only". `second` can log in, but sees no site administration. The check "Approved administrators" is critical.
+- [ ] TP-81 `second` opens the controls page before being named in config.php: refused. Name `second` too: the rights are back at the next page.
+- [ ] TP-82 Enter a network without your own address in "Known networks". The setting is refused and names your address.
+- [ ] TP-83 Enforce "Only from known networks" with your own network. From the phone, `admin` gets "Your account can be used only from known networks", and `teacher` works as before.
+- [ ] TP-84 Enforce "One session only". Log in as `admin` in the second browser. The first browser is logged out at the next page. Two sessions of `teacher` stay.
+- [ ] TP-85 Enforce "Stolen sessions". Copy the cookie `MoodleSession` of `admin` to another browser in another network. That browser gets 403, and the log has a critical entry.
+- [ ] TP-86 Go from wireless network to mobile network with the same browser as `admin`. The session stays.
+- [ ] TP-87 Enforce "Email address of administrators". Ten minutes after the login, change the address of `manager`: refused. Log in again and repeat it at once: saved, and the old address gets a message.
+- [ ] TP-88 With "Roles for the whole site" enforced, `manager` gives `teacher` the role Manager for the whole site. The role is gone at once, and the log names both. The same by `admin` stays.
+- [ ] TP-89 With "Administrators and web services" enforced, call `core_webservice_get_site_info` with a token of `admin` (refused) and one of `teacher` (answered).
+- [ ] TP-90 Enforce "Changes past Moodle", run the task *Check the accounts of people with many rights*, then change the email address of `manager` with SQL and run it again. The check "Accounts with many rights" is critical until `manager` has a new password.
+
 ## Manipulation, each time on a copy of the database
 
 - [ ] TP-20 Change `actorid` of an entry. The command names its number, exit code 1.

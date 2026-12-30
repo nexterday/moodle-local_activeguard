@@ -49,6 +49,25 @@ class server_config {
     }
 
     /**
+     * Whether a command on the server runs. Unit tests stand for requests of people.
+     *
+     * @return bool
+     */
+    public static function is_command(): bool {
+        return CLI_SCRIPT && !PHPUNIT_TEST;
+    }
+
+    /**
+     * Ids of the administrators that the file names.
+     *
+     * @return int[]
+     */
+    public static function pinned_admins(): array {
+        $list = self::read('pinned_admins');
+        return array_values(array_filter(array_map('intval', is_array($list) ? $list : explode(',', (string) $list))));
+    }
+
+    /**
      * Secrets that the proxy in front of the site adds to each request. Two of them allow a change without a gap.
      *
      * @return string[]

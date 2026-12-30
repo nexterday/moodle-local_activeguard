@@ -87,6 +87,6 @@ class origin {
             return get_string('obstacle_origin', 'local_activeguard');
         }
         // Whoever switches it on would be locked out at once.
-        return CLI_SCRIPT || self::is_allowed() ? null : get_string('obstacle_originheader', 'local_activeguard');
+        return server_config::is_command() || self::is_allowed() ? null : get_string('obstacle_originheader', 'local_activeguard');
     }
 }

@@ -61,8 +61,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('local_activeguard'))->get_collection();
-        $keys = [$items[0]->get_summary(), ...array_values($items[0]->get_privacy_fields())];
-        $this->assertCount(7, $keys);
+        $this->assertNotEmpty($items);
+        $keys = [];
+        foreach ($items as $item) {
+            $keys = array_merge($keys, [$item->get_summary()], array_values($item->get_privacy_fields()));
+        }
         foreach ($keys as $key) {
             $this->assertTrue(get_string_manager()->string_exists($key, 'local_activeguard'), $key);
         }

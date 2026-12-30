@@ -18,6 +18,7 @@ namespace local_activeguard;
 
 use local_activeguard\local\control\policy;
 use local_activeguard\local\edge;
+use local_activeguard\local\identity;
 
 /**
  * Runs the controls at the points that Moodle offers.
@@ -42,9 +43,20 @@ class hook_callbacks {
         }
         self::each([
             [edge\origin::class, 'run'],
+            [identity\pinned_admins::class, 'run'],
             [edge\runtime_settings::class, 'run'],
             [edge\response_headers::class, 'run'],
+            [identity\session_guard::class, 'run'],
         ]);
+    }
+
+    /**
+     * Runs before an account is changed. The exception of the control reaches the person.
+     *
+     * @param \core_user\hook\before_user_updated $hook
+     */
+    public static function before_user_updated(\core_user\hook\before_user_updated $hook): void {
+        identity\email_lock::check($hook->user, $hook->currentuserdata);
     }
 
     /**

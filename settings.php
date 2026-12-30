@@ -67,5 +67,12 @@ if ($hassiteconfig) {
             0 => new lang_string('keepforever', 'local_activeguard'),
         ]
     ));
+    $settings->add(new \local_activeguard\admin\setting_ranges(
+        'local_activeguard/fence_ranges',
+        new lang_string('fence_ranges', 'local_activeguard'),
+        new lang_string('fence_ranges_desc', 'local_activeguard'),
+        '',
+        PARAM_TEXT
+    ));
     $ADMIN->add('localplugins', $settings);
 }

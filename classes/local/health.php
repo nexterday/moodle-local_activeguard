@@ -54,6 +54,8 @@ class health {
             new checks\signingkey(),
             new checks\bypass(),
             new checks\admins(),
+            new checks\pinnedadmins(),
+            new checks\accounts(),
             new checks\mfa(),
             new checks\bruteforce(),
             new checks\privatenetwork(),

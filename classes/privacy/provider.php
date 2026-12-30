@@ -23,6 +23,7 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
+use local_activeguard\local\identity\anchors;
 use local_activeguard\local\ledger\ledger;
 
 /**
@@ -37,6 +38,11 @@ class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
+    /** @var string[][] Other tables with one person in each row (userid), and what they hold about this person. */
+    private const TABLES = [
+        anchors::TABLE => ['userid', 'signature', 'timechanged'],
+    ];
+
     /**
      * Describes what is stored about people.
      *
@@ -45,6 +51,14 @@ class provider implements
      */
     public static function get_metadata(collection $collection): collection {
         $fields = ['actorid', 'targetid', 'eventtype', 'iphash', 'payloadjson', 'timecreated'];
+        foreach (self::TABLES as $table => $columns) {
+            $short = substr($table, strlen('local_activeguard_'));
+            $collection->add_database_table(
+                $table,
+                array_combine($columns, array_map(static fn(string $name): string => "privacy:metadata:$short:$name", $columns)),
+                "privacy:metadata:$short"
+            );
+        }
         return $collection->add_database_table(
             ledger::TABLE,
             array_combine($fields, array_map(static fn(string $field): string => "privacy:metadata:ledger:$field", $fields)),
@@ -61,7 +75,11 @@ class provider implements
     public static function get_contexts_for_userid(int $userid): contextlist {
         global $DB;
         $list = new contextlist();
-        if ($DB->record_exists_select(ledger::TABLE, 'actorid = ? OR targetid = ?', [$userid, $userid])) {
+        $found = $DB->record_exists_select(ledger::TABLE, 'actorid = ? OR targetid = ?', [$userid, $userid]);
+        foreach (array_keys(self::TABLES) as $table) {
+            $found = $found || $DB->record_exists($table, ['userid' => $userid]);
+        }
+        if ($found) {
             $list->add_system_context();
         }
         return $list;
@@ -76,6 +94,9 @@ class provider implements
         if ($userlist->get_context() instanceof \context_system) {
             $userlist->add_from_sql('actorid', 'SELECT actorid FROM {' . ledger::TABLE . '} WHERE actorid <> 0', []);
             $userlist->add_from_sql('targetid', 'SELECT targetid FROM {' . ledger::TABLE . '} WHERE targetid <> 0', []);
+            foreach (array_keys(self::TABLES) as $table) {
+                $userlist->add_from_sql('userid', 'SELECT userid FROM {' . $table . '}', []);
+            }
         }
     }
 
@@ -106,6 +127,7 @@ class provider implements
                 [get_string('pluginname', 'local_activeguard')],
                 (object) ['entries' => $entries]
             );
+            self::export_tables($context, $userid);
         }
     }
 
@@ -117,6 +139,7 @@ class provider implements
     public static function delete_data_for_all_users_in_context(\context $context): void {
         if ($context instanceof \context_system) {
             ledger::erase_everybody();
+            self::delete_rows(null);
         }
     }
 
@@ -129,6 +152,7 @@ class provider implements
         foreach ($contextlist->get_contexts() as $context) {
             if ($context instanceof \context_system) {
                 ledger::erase_users([(int) $contextlist->get_user()->id]);
+                self::delete_rows([(int) $contextlist->get_user()->id]);
             }
         }
     }
@@ -141,6 +165,50 @@ class provider implements
     public static function delete_data_for_users(approved_userlist $userlist): void {
         if ($userlist->get_context() instanceof \context_system) {
             ledger::erase_users(array_map('intval', $userlist->get_userids()));
+            self::delete_rows($userlist->get_userids());
+        }
+    }
+
+    /**
+     * Exports the rows of the other tables.
+     *
+     * @param \context $context
+     * @param int $userid
+     */
+    private static function export_tables(\context $context, int $userid): void {
+        global $DB;
+        foreach (self::TABLES as $table => $columns) {
+            $rows = [];
+            foreach ($DB->get_records($table, ['userid' => $userid], 'id') as $row) {
+                $row = array_intersect_key((array) $row, array_flip($columns));
+                foreach ($row as $name => $value) {
+                    $row[$name] = str_starts_with($name, 'time') && $value ? transform::datetime($value) : $value;
+                }
+                $rows[] = (object) $row;
+            }
+            if ($rows) {
+                $name = get_string('privacy:metadata:' . substr($table, strlen('local_activeguard_')), 'local_activeguard');
+                writer::with_context($context)->export_data(
+                    [get_string('pluginname', 'local_activeguard'), $name],
+                    (object) ['rows' => $rows]
+                );
+            }
+        }
+    }
+
+    /**
+     * Deletes the rows of the other tables.
+     *
+     * @param int[]|null $userids null for everybody
+     */
+    private static function delete_rows(?array $userids): void {
+        global $DB;
+        foreach (array_keys(self::TABLES) as $table) {
+            if ($userids === null) {
+                $DB->delete_records($table);
+            } else {
+                $DB->delete_records_list($table, 'userid', $userids);
+            }
         }
     }
 }
