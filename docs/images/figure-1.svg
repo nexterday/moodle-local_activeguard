@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="t">
+<title id="t">Left: a request passes the web server, then the controls of Active Guard for requests, accounts and data, then reaches the Moodle page. Right: three signed log entries; one was changed by hand and is found.</title>
+<defs><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#1d1b18" stroke-width="1"/></pattern></defs>
+<rect width="900" height="400" fill="#fbf9f3"/>
+<g font-family="Georgia,'Times New Roman',serif" fill="#1d1b18">
+<text x="32" y="40" font-size="20" font-style="italic">a) a request passes through layers</text>
+<text x="556" y="40" font-size="20" font-style="italic">b) the signed log</text>
+<rect x="32" y="62" width="390" height="50" fill="url(#h)"/>
+<rect x="118" y="70" width="294" height="34" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="130" y="94" font-size="20">Web server: not covered</text>
+<rect x="32" y="126" width="390" height="56" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="130" y="161" font-size="22">Requests</text>
+<rect x="32" y="182" width="390" height="56" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="130" y="217" font-size="22">Accounts</text>
+<rect x="32" y="238" width="390" height="56" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="130" y="273" font-size="22">Data</text>
+<text x="408" y="217" font-size="19" font-style="italic" text-anchor="end">Active Guard</text>
+<rect x="32" y="308" width="390" height="50" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="130" y="340" font-size="20">Moodle page</text>
+<path d="M76 56V315" fill="none" stroke="#1d1b18" stroke-width="2.4"/>
+<path d="M71 312L76 322L81 312z" fill="#1d1b18"/>
+<path d="M422 210H537" fill="none" stroke="#1d1b18" stroke-width="1.4" stroke-dasharray="6 4"/>
+<path d="M534 205L544 210L534 215z" fill="#1d1b18"/>
+<text x="483" y="200" font-size="18" font-style="italic" text-anchor="middle">writes</text>
+<rect x="556" y="62" width="250" height="80" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="572" y="93" font-size="21">New administrator</text>
+<text x="572" y="124" font-size="18" font-style="italic">signature</text>
+<path d="M660 120q10 -16 18 0t18 0t18 0t18 0" fill="none" stroke="#1d1b18" stroke-width="1.4"/>
+<path d="M680 142V163" fill="none" stroke="#1d1b18" stroke-width="1.4"/>
+<path d="M675 160L680 170L685 160z" fill="#1d1b18"/>
+<rect x="556" y="170" width="250" height="80" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="572" y="201" font-size="21">Setting changed</text>
+<text x="572" y="232" font-size="18" font-style="italic">signature</text>
+<path d="M660 228q10 -16 18 0t18 0t18 0t18 0" fill="none" stroke="#a3241c" stroke-width="1.4"/>
+<path d="M568 195H722" fill="none" stroke="#a3241c" stroke-width="2"/>
+<text x="818" y="208" font-size="18" font-style="italic" fill="#a3241c">edited:</text>
+<text x="818" y="230" font-size="18" font-style="italic" fill="#a3241c">found</text>
+<path d="M680 250V271" fill="none" stroke="#1d1b18" stroke-width="1.4"/>
+<path d="M675 268L680 278L685 268z" fill="#1d1b18"/>
+<rect x="556" y="278" width="250" height="80" fill="#fbf9f3" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="572" y="309" font-size="21">Large export</text>
+<text x="572" y="340" font-size="18" font-style="italic">signature</text>
+<path d="M660 336q10 -16 18 0t18 0t18 0t18 0" fill="none" stroke="#1d1b18" stroke-width="1.4"/>
+<text x="32" y="386" font-size="18" font-style="italic">Observe: it passes and is noted. Act: it can be stopped.</text>
+</g>
+</svg>
