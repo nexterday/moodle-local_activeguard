@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. A manager seals the grades of a course. Somebody changes the grade of Cem in the database from 3.5 to 5.5. The daily comparison reports that the grades of this exam have changed.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="212" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 grades are sealed</text>
+<text x="20" y="72" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Ali</text>
+<text x="114" y="72" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">5.0</text>
+<path d="M20 83H114" fill="none" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="2 5"/>
+<text x="20" y="104" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Bea</text>
+<text x="114" y="104" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">4.5</text>
+<path d="M20 115H114" fill="none" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="2 5"/>
+<text x="20" y="136" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Cem</text>
+<text x="114" y="136" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">3.5</text>
+<circle cx="206" cy="92" r="26" fill="none" stroke="#5eead4" stroke-width="2.8"/>
+<path d="M194 93l9 9l16-19" fill="none" stroke="#5eead4" stroke-width="3.2"/>
+<text x="206" y="146" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">sealed</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">A manager seals the final</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">grades of the course.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 one is changed</text>
+<text x="326" y="72" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Ali</text>
+<text x="420" y="72" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">5.0</text>
+<path d="M326 83H420" fill="none" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="2 5"/>
+<text x="326" y="104" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Bea</text>
+<text x="420" y="104" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">4.5</text>
+<path d="M326 115H420" fill="none" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="2 5"/>
+<text x="326" y="136" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Cem</text>
+<text x="420" y="136" font-size="15" font-weight="700" fill="#ff9b8f" text-anchor="end" xml:space="preserve">5.5</text>
+<circle cx="512" cy="92" r="26" fill="none" stroke="#5eead4" stroke-width="2.8"/>
+<path d="M500 93l9 9l16-19" fill="none" stroke="#5eead4" stroke-width="3.2"/>
+<text x="512" y="146" font-size="14" font-weight="700" fill="#5eead4" text-anchor="middle" xml:space="preserve">sealed</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Somebody changes it in the</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">database, past Moodle.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="201" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 the next morning</text>
+<text x="632" y="72" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Ali</text>
+<text x="726" y="72" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">5.0</text>
+<path d="M632 83H726" fill="none" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="2 5"/>
+<text x="632" y="104" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Bea</text>
+<text x="726" y="104" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="end" xml:space="preserve">4.5</text>
+<path d="M632 115H726" fill="none" stroke="#6e7681" stroke-width="1.4" stroke-dasharray="2 5"/>
+<text x="632" y="136" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Cem</text>
+<text x="726" y="136" font-size="15" font-weight="700" fill="#ff9b8f" text-anchor="end" xml:space="preserve">5.5</text>
+<circle cx="818" cy="92" r="26" fill="none" stroke="#ff9b8f" stroke-width="2.8" stroke-dasharray="7 6"/>
+<path d="M808 82l20 20m0-20l-20 20" fill="none" stroke="#ff9b8f" stroke-width="3.2"/>
+<text x="818" y="146" font-size="14" font-weight="700" fill="#ff9b8f" text-anchor="middle" xml:space="preserve">changed</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The daily check reports</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">the exam, not the person.</text>
+</g>
+</svg>
