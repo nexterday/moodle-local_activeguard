@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 358" role="img" aria-labelledby="t">
+<title id="t">Observe first, act later: A new control must not lock people out. Cost: No protection until you switch it on. Sign every entry: Changes made in the database become visible. Cost: Whoever has the key and the database can forge it. Name permanent administrators in a file: A change in the database alone gives no rights. Cost: Somebody must edit config.php. Emergency switch and command: There is a way back in after a lockout. Cost: It also stops the protection.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="896" height="338" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="78" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">design</text>
+<text x="24" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">decision</text>
+<text x="306" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">reason</text>
+<text x="596" y="62" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">cost</text>
+<path d="M24 78H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="104" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Observe first,</text>
+<text x="24" y="126" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">act later</text>
+<text x="306" y="104" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">A new control must not</text>
+<text x="306" y="126" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">lock people out</text>
+<text x="596" y="104" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">No protection until you</text>
+<text x="596" y="126" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">switch it on</text>
+<path d="M24 140H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="166" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Sign every entry</text>
+<text x="306" y="166" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Changes made in the</text>
+<text x="306" y="188" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">database become visible</text>
+<text x="596" y="166" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Whoever has the key and</text>
+<text x="596" y="188" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">the database can forge it</text>
+<path d="M24 202H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="228" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Name permanent</text>
+<text x="24" y="250" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">administrators in a</text>
+<text x="24" y="272" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">file</text>
+<text x="306" y="228" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">A change in the</text>
+<text x="306" y="250" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">database alone gives</text>
+<text x="306" y="272" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">no rights</text>
+<text x="596" y="228" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Somebody must edit</text>
+<text x="596" y="250" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">config.php</text>
+<path d="M24 286H876" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="312" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Emergency switch</text>
+<text x="24" y="334" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">and command</text>
+<text x="306" y="312" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">There is a way back in</text>
+<text x="306" y="334" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">after a lockout</text>
+<text x="596" y="312" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">It also stops the</text>
+<text x="596" y="334" font-size="17" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">protection</text>
+</g>
+</svg>
