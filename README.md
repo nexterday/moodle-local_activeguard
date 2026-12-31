@@ -15,7 +15,7 @@ attacks.
 
 At first every control only watches. Administrators see what it would have done, and decide later whether it may act.
 
-![Figure 1. Left: a request passes the web server, then the controls for requests, accounts and data, then reaches the page. Right: a log of three signed entries, where an edited one is found.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. A log with four entries, each signed and linked to the one before it: new administrator, setting changed, log in as, large export. The second entry was edited afterwards. Its signature does not match, and the nightly check reports it."></picture>
 
 *Figure 1. Each log entry is signed together with the one before it. An entry that is changed later is found by the nightly check.*
 
@@ -25,12 +25,7 @@ At first every control only watches. Administrators see what it would have done,
 
 ## Design
 
-| Decision | Reason | Cost |
-|:--|:--|:--|
-| Observe first, act later | A new control must not lock people out | No protection until you switch it on |
-| Sign every entry | Changes made in the database become visible | Whoever has the key and the database can forge it |
-| Name permanent administrators in a file | A change in the database alone gives no rights | Somebody must edit `config.php` |
-| Emergency switch and command | There is a way back in after a lockout | It also stops the protection |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-design-dark.svg"><img src="docs/images/table-design-light.svg" width="100%" alt="Observe first, act later: A new control must not lock people out. Cost: No protection until you switch it on. Sign every entry: Changes made in the database become visible. Cost: Whoever has the key and the database can forge it. Name permanent administrators in a file: A change in the database alone gives no rights. Cost: Somebody must edit config.php. Emergency switch and command: There is a way back in after a lockout. Cost: It also stops the protection."></picture>
 
 Four profiles set all controls at once: Observe, Balanced, Strict and Emergency lockdown. The
 [reference](docs/reference.md#controls) lists what each control does.
