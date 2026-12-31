@@ -80,6 +80,12 @@ Whoever takes over a site can also reach its log. Therefore new entries can go e
 the log service of the server. People have a changing name there that is only the same within a day. Administrators get a message
 about critical entries, at most every ten minutes. The report of a period can be printed and names nobody.
 
+## Design
+
+Four decisions, and what each of them costs:
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/table-design-dark.svg"><img src="images/table-design-light.svg" width="100%" alt="Observe first, act later: A new control must not lock people out. Cost: No protection until you switch it on. Sign every entry: Changes made in the database become visible. Cost: Whoever has the key and the database can forge it. Name permanent administrators in a file: A change in the database alone gives no rights. Cost: Somebody must edit config.php. Emergency switch and command: There is a way back in after a lockout. Cost: It also stops the protection."></picture>
+
 ## Installation
 
 Moodle 4.5 or later is required.
